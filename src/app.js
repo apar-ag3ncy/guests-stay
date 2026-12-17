@@ -5,7 +5,12 @@ const icon = key => `<svg class="icon" aria-hidden="true"><use href="#i-${key}"/
 const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const lower = str => str.trim().toLocaleLowerCase().normalize("NFKC");
 const join = parts => parts.filter(Boolean).join(" · ");
-const details = room => join([room.category, room.floor, room.amenity, room.connected ? "Interconnected" : ""]);
+const roomName = room => ["Executive","Deluxe","Premium King"].includes(room.category) ? room.category + " Room" : room.category;
+const roomLocation = room => join(["Room " + room.id, room.floor, room.connected ? "Interconnected" : ""]);
+function details(room) {
+  const size = roomSize(plan, room);
+  return join([roomName(room), size.label, size.feature, room.floor, room.connected ? "Interconnected" : ""]);
+}
 const initials = name => name.trim().split(/\s+/).filter((_, i, a) => !i || i === a.length-1).map(p => Array.from(p)[0]).join("").toUpperCase();
 const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-");
 const key = "mahima-jay.ramee-royal.plan.v1";
@@ -176,13 +181,17 @@ function roomCard(r, guests) {
   const status = max === Infinity ? "No limit" : left ? plural(left, "place") + " left" : "Full";
   const capacity = max === Infinity ? "∞" : max;
   const roomIcon = r.type === "Cottages" ? "House" : r.type === "Suites" ? "KeyRound" : "BedDouble";
-  const subtitle = join([r.category,r.floor]);
+  const size = roomSize(plan,r);
   return `<article class="room${guests.length ? " filled" : ""}" data-room="${r.id}" aria-label="Room ${r.id}">
-    <button class="room-head" data-action="info" title="${details(r)} · ${status}" aria-label="Room ${r.id} details, ${subtitle}, ${guests.length} guests, ${status}">
+    <button class="room-head" data-action="info" title="Room ${r.id} details · ${status}" aria-haspopup="dialog" aria-label="Room ${r.id} details, ${details(r)}, ${guests.length} guests, ${status}">
       <span class="bed">${icon(roomIcon)}</span>
-      <span class="room-info"><strong>Room ${r.id}</strong><small>${subtitle}</small></span>
-      <span class="capacity${!left ? " full" : ""}">${icon("UsersRound")}${guests.length} / ${capacity}</span>
+      <span class="room-info"><strong>${roomName(r)}</strong><small>${join([size.label,size.feature])}</small></span>
+      <span class="info-icon">${icon("Info")}</span>
     </button>
+    <div class="room-meta">
+      <span class="room-number">Room ${r.id}</span>${r.floor ? `<span class="dot"></span>${r.floor}` : ""}
+      <span class="capacity${!left ? " full" : ""}">${icon("UsersRound")}${guests.length} / ${capacity}</span>
+    </div>
     <div class="room-body">
       ${guests.map(g => person(g, true)).join("")}
       ${left > 0 ? `<button class="drop" data-action="pick" aria-label="Add guest to room ${r.id}">${icon("Plus")}${guests.length ? "Add guest" : '<span class="wide-copy">Drop guest here</span><span class="touch-copy">Add guest</span>'}</button>` : ""}
@@ -410,8 +419,10 @@ function chooseRoom(g) {
       if (!matchesRoom(r,lower(search.value),guests)) return "";
       const left = limit(plan,r.id) - guests.length;
       const label = r.id === g.room ? "Current" : !left ? "Full" : left === Infinity ? "No limit" : left+" left";
+      const size = roomSize(plan,r);
       return `<button type="button" class="picker-row" data-target="${r.id}" ${left && g.room !== r.id ? "" : "disabled"}>
-        <span><strong>Room ${r.id}</strong><small>${details(r)}</small></span><span class="tail">${label}</span></button>`;
+        <span class="room-choice"><strong>${roomName(r)}</strong><small>${join([size.label, size.feature])}</small><small>${roomLocation(r)}</small></span>
+        <span class="tail">${label}</span></button>`;
     });
     $("#choices").innerHTML = rows.join("") || emptyResult("No rooms found");
   }
@@ -425,7 +436,8 @@ function chooseRoom(g) {
 function chooseGuest(r) {
   if (!hasSpace(plan,r.id)) return problem(`Room ${r.id} is full.`);
   if (!plan.guests.length) return newGuests(r.id);
-  show("Add to room "+r.id, `<p class="hint">${details(r)}</p>
+  const size = roomSize(plan,r);
+  show(roomName(r), `<p class="hint">${join([size.label,size.feature])}<br>${roomLocation(r)}</p>
     ${searchBox("Search guests")}
     <button class="subtle" type="button" id="createInRoom">${icon("Plus")}New guest</button>
     <div class="picker scroll" id="choices"></div>`);
@@ -446,21 +458,6 @@ function chooseGuest(r) {
   };
   search.oninput = refresh;
   refresh();
-}
-function roomInfo(r) {
-  const n = occupants(plan,r.id).length;
-  const max = limit(plan,r.id);
-  const canEdit = r.capacity === null;
-  const capacity = max === Infinity ? "No limit" : `${max} maximum · ${max-n} left`;
-  show("Room "+r.id, `<p>${details(r)}</p>
-    <div class="who">${icon("UsersRound")}${plural(n,"guest")} · ${capacity}</div>
-    ${canEdit ? `<label class="field">Guest limit<input type="number" name="cap" min="${Math.max(1,n)}" step="1" value="${max === Infinity ? "" : max}" placeholder="No limit"></label><p class="hint">Leave blank for no limit.</p>` : ""}
-    ${n < max ? `<button type="button" id="pickFromInfo" class="subtle">${icon("UserRoundPlus")}Add guest</button>` : ""}`,
-    canEdit ? "Save" : "", data => {
-      const value = data.get("cap");
-      change(next => setLimit(next, r.id, value ? Number(value) : null),"Room limit saved");
-    });
-  if (n < max) $("#pickFromInfo").onclick = () => chooseGuest(r);
 }
 function roomFilters() {
   show("Filter rooms", `${select("Floor","floor",["All floors","Ground floor","1st floor","2nd floor","3rd floor","Unlisted"],floor)}
@@ -487,7 +484,8 @@ function help() {
     <div>${icon("UserRoundPlus")}<p><strong>Add your guests</strong>Paste one name per line or import an Excel, CSV or text list. Review the names and genders before importing.</p></div>
     <div>${icon("Pencil")}<p><strong>Edit your list</strong>Use the pencil beside a name or Edit guest list to update several people. Use the filter beside search to sort by gender or name.</p></div>
     <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag a name onto a room, or select a guest and choose a room. Drag between rooms to move someone.</p></div>
-    <div>${icon("BedDouble")}<p><strong>Check capacity</strong>The count shows guests and maximum occupancy. The ∞ symbol means no limit. Select a room heading for details.</p></div>
+    <div>${icon("Info")}<p><strong>Compare rooms</strong>Tap the info icon for size and amenities. A range means the hotel lists several versions of that room. Select the confirmed type to save its size.</p></div>
+    <div>${icon("BedDouble")}<p><strong>Check capacity</strong>The count shows guests and the wedding plan limit. The ∞ symbol means no limit.</p></div>
     <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Use the × beside a guest in a room or drag the name back to the guest list.</p></div>
     <div>${icon("HardDrive")}<p><strong>Keep a copy</strong>This plan saves in this browser on this device. Export an Excel copy with all rooms and unassigned guests.</p></div>
     </div>`);

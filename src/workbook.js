@@ -192,16 +192,17 @@ async function readGuestList(file, sheetName = "") {
 if (typeof module !== "undefined") module.exports = {readGuestList,guestListFromSheets};
 
 function buildWorkbook(plan) {
-  const roomRows = [["Room","Category","Floor","Features","Guest names","Headcount","Capacity","Places left"]];
+  const roomRows = [["Room","Category","Floor","Features","Guest names","Headcount","Capacity","Places left","Room area"]];
   for (const r of inventory) {
     const guests = occupants(plan,r.id);
     const cap = limit(plan,r.id);
-    roomRows.push([Number(r.id), r.category, r.floor, [r.amenity,r.connected ? "Interconnected" : ""].filter(Boolean).join(", "),
-      guests.map(g => g.name).join("\n"), guests.length, cap === Infinity ? "No limit" : cap, cap === Infinity ? "No limit" : cap-guests.length]);
+    const size = roomSize(plan,r);
+    roomRows.push([Number(r.id), r.category, r.floor, [size.feature,r.connected ? "Interconnected" : ""].filter(Boolean).join(", "),
+      guests.map(g => g.name).join("\n"), guests.length, cap === Infinity ? "No limit" : cap, cap === Infinity ? "No limit" : cap-guests.length, size.label]);
   }
   const unassigned = [["Name","Mobile","Gender"], ...plan.guests.filter(g => !g.room).map(g => [g.name,g.phone,g.gender])];
   const sheets = [
-    { title:"Rooms", rows:roomRows, widths:[11,24,18,26,42,16,14,16] },
+    { title:"Rooms", rows:roomRows, widths:[11,24,18,26,42,16,14,16,24] },
     { title:"Unassigned", rows:unassigned, widths:[42,24,18] }
   ];
   const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";

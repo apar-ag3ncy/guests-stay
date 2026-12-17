@@ -27,6 +27,59 @@ const inventory = (() => {
 })();
 
 const roomById = new Map(inventory.map(room => [room.id, room]));
+// Areas on the hotel's public accommodation cards are category sizes.
+// Keep the hotel's advertised occupancies separate from the wedding plan.
+const hotelPage = "https://www.rameehotels.com/ramee-royal-resort-spa-balicha-udaipur-hotels";
+const roomTypes = {
+  executiveBalcony: { area:450, feature:"Balcony", bed:"Double bed", hotelGuests:"3 guests" },
+  executiveBath: { area:516, feature:"Bathtub", hotelGuests:"3 adults, 1 child" },
+  king: { area:550, feature:"Balcony", bed:"King bed", hotelGuests:"3 guests" },
+  cottageBalcony: { area:855, feature:"Balcony", bed:"King bed", hotelGuests:"3 guests" },
+  cottagePool: { area:950, feature:"Plunge pool", hotelGuests:"3 adults, 1 child" },
+  deluxe: { area:400, feature:"No balcony", bed:"King bed", hotelGuests:"3 guests" },
+  suiteJacuzzi: { area:1026, feature:"Jacuzzi", bed:"King bed", hotelGuests:"3 guests" },
+  suitePool: { area:1200, feature:"Indoor pool", hotelGuests:"3 adults, 1 child" },
+  suiteGarden: { area:1200, feature:"Private garden", hotelGuests:"3 adults, 1 child" }
+};
+function typesFor(room) {
+  switch (room.category) {
+    case "Executive": return room.amenity === "Bathtub" ? ["executiveBath"] : ["executiveBalcony", "executiveBath"];
+    case "Premium King": return ["king"];
+    case "Premium Cottage": return room.amenity === "Balcony" ? ["cottageBalcony"] : ["cottagePool"];
+    case "Deluxe": return ["deluxe"];
+    case "Ramee Royal Suite":
+    case "Bridal Suite": return ["suiteJacuzzi","suitePool","suiteGarden"];
+    default: return [];
+  }
+}
+const formatFeet = value => value.toLocaleString("en-US");
+function roomSize(plan, room) {
+  const types = typesFor(room);
+  const confirmed = plan.roomDetails?.[room.id];
+  const variant = types.length === 1 ? types[0] : types.includes(confirmed) ? confirmed : null;
+  const spec = roomTypes[variant];
+  const area = spec?.area ?? (types.length ? null : confirmed ?? null);
+  const alternatives = !area && types.length ? types.map(type => roomTypes[type].area) : [];
+  const label = area ? formatFeet(area) + " sq ft" : alternatives.length
+    ? formatFeet(Math.min(...alternatives)) + "–" + formatFeet(Math.max(...alternatives)) + " sq ft"
+    : "Size unlisted";
+  return { variant, area, label, feature: spec?.feature || "" };
+}
+function validDetail(room, value) {
+  if (!room) return false;
+  const types = typesFor(room);
+  if (!types.length) return Number.isSafeInteger(value) && value > 0;
+  return types.length > 1 && types.includes(value);
+}
+function setRoomDetail(plan, room, value) {
+  if (value === null) {
+    if (plan.roomDetails) delete plan.roomDetails[room.id];
+    return;
+  }
+  if (!validDetail(room, value)) throw new Error("Check the room type or area.");
+  plan.roomDetails ??= {};
+  plan.roomDetails[room.id] = value;
+}
 const genderOptions = ["Female", "Male", "Non-binary", "Other", ""];
 const genderLabel = value => value || "Unspecified";
 function sortedGuests(guests, mode) {
@@ -78,8 +131,14 @@ function checkPlan(plan) {
   for (const [id, n] of Object.entries(plan.limits)) {
     if (roomById.get(id)?.capacity !== null || !Number.isSafeInteger(n) || n < 1) throw new Error("Invalid room limit.");
   }
+  if (plan.roomDetails !== undefined) {
+    if (!plan.roomDetails || typeof plan.roomDetails !== "object" || Array.isArray(plan.roomDetails)) throw new Error("Invalid room details.");
+    for (const [id, value] of Object.entries(plan.roomDetails)) {
+      if (!validDetail(roomById.get(id), value)) throw new Error("Invalid room type or area.");
+    }
+  }
   for (const [id, count] of counts) if (count > limit(plan, id)) throw new Error("Room " + id + " is full.");
   return plan;
 }
 
-if (typeof module !== "undefined") module.exports = { inventory, roomById, emptyPlan, occupants, limit, hasSpace, assign, setLimit, checkPlan, sortedGuests, genderOptions };
+if (typeof module !== "undefined") module.exports = { inventory, roomById, emptyPlan, occupants, limit, hasSpace, assign, setLimit, checkPlan, sortedGuests, genderOptions, roomSize, roomTypes, typesFor, setRoomDetail };

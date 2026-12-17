@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const {inventory, emptyPlan, occupants, limit, hasSpace, assign, setLimit, checkPlan} = require("../src/plan.js");
+const {inventory, roomById, emptyPlan, occupants, limit, hasSpace, assign, setLimit, checkPlan} = require("../src/plan.js");
 
 function guestPlan(n) {
   const plan = emptyPlan();
@@ -75,4 +75,43 @@ test("gender groups alphabetize names without changing the source list or mergin
   assert.equal(grouped[1].room,null);
   assert.deepEqual(plan,before);
   checkPlan(plan);
+});
+
+test("room sizes follow the hotel categories with explicit ranges and one unlisted room", () => {
+  const { roomSize } = require("../src/plan.js");
+  const plan = emptyPlan();
+  const sizes = inventory.map(r => roomSize(plan,r).label);
+  const expected = {
+    "516 sq ft":6, "450–516 sq ft":15, "550 sq ft":21, "855 sq ft":5,
+    "950 sq ft":9, "400 sq ft":9, "1,026–1,200 sq ft":2, "Size unlisted":1
+  };
+  for (const [label,count] of Object.entries(expected)) {
+    assert.equal(sizes.filter(size => size === label).length,count,label);
+  }
+  assert.equal(roomSize(plan,roomById.get("1127")).area,null);
+});
+
+test("confirmed variants and custom square footage persist without affecting bed limits or old plans", () => {
+  const {roomSize, setRoomDetail} = require("../src/plan.js");
+  const plan = guestPlan(2);
+  assign(plan,"0","201");
+  const exec = roomById.get("201"), suite = roomById.get("2222"), cottage = roomById.get("1127");
+  checkPlan(plan);
+  setRoomDetail(plan,exec,"executiveBalcony");
+  setRoomDetail(plan,suite,"suitePool");
+  setRoomDetail(plan,cottage,510);
+  const saved = checkPlan(JSON.parse(JSON.stringify(plan)));
+  assert.equal(roomSize(saved,exec).area,450);
+  assert.equal(roomSize(saved,suite).area,1200);
+  assert.equal(roomSize(saved,cottage).area,510);
+  assert.equal(limit(saved,exec.id),2);
+  assert.equal(limit(saved,suite.id),Infinity);
+  assert.equal(occupants(saved,"201")[0].id,"0");
+  assert.throws(()=>setRoomDetail(saved,exec,"suitePool"));
+  assert.throws(()=>setRoomDetail(saved,cottage,-1));
+  assert.throws(()=>setRoomDetail(saved,roomById.get("101"),"executiveBalcony"));
+  setRoomDetail(saved,exec,null);
+  setRoomDetail(saved,cottage,null);
+  assert.equal(roomSize(saved,exec).label,"450–516 sq ft");
+  assert.equal(roomSize(saved,cottage).label,"Size unlisted");
 });
