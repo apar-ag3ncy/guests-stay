@@ -45,6 +45,7 @@ function enableTouchDrag() {
     g.scroller = g.grid ? $("#touchScroll",g.grid) : board;
     g.chip = document.createElement("div");
     g.chip.className = "touch-chip";
+    g.chip.dataset.gender = g.guest.gender;
     g.chip.setAttribute("aria-hidden","true");
     g.chip.innerHTML = `<strong class="truncate">${esc(g.guest.name)}</strong><span></span>`;
     document.body.append(g.chip);

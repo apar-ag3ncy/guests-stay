@@ -154,7 +154,7 @@ function person(g, inRoom = false) {
   const subtitle = !inRoom && sort !== "Gender" && g.gender;
   const chip = g.room ? `<span class="marker">${g.room}</span>` : "";
   const label = !g.room ? "Assign " + name : `Move ${name} from room ${g.room}`;
-  return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}">
+  return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}" data-gender="${esc(g.gender)}">
     <button class="person" draggable="true" data-action="choose" title="${label}" aria-label="${label}">
       <span class="grip" aria-hidden="true">${icon("GripVertical")}</span>${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
       <span class="name">${name}${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</span>${inRoom ? "" : chip}
@@ -179,7 +179,7 @@ function drawGuests() {
   else if (sort === "Gender") {
     roster.innerHTML = genderOptions.map(value => {
       const group = list.filter(g => g.gender === value);
-      return group.length ? `<section class="gender-group"><h3>${genderLabel(value)} <span>${group.length}</span></h3>${group.map(g => person(g)).join("")}</section>` : "";
+      return group.length ? `<section class="gender-group" data-gender="${value}"><h3>${genderLabel(value)} <span>${group.length}</span></h3>${group.map(g => person(g)).join("")}</section>` : "";
     }).join("");
   } else roster.innerHTML = list.map(g => person(g)).join("");
 }
@@ -413,7 +413,7 @@ function editGuest(g) {
 }
 function chooseRoom(g) {
   show(g.room ? "Move guest" : "Assign a room", `
-    <div class="who"><span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}</strong>${g.room ? `<span class="marker">Room ${g.room}</span>` : ""}</div>
+    <div class="who" data-gender="${esc(g.gender)}"><span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}</strong>${g.room ? `<span class="marker">Room ${g.room}</span>` : ""}</div>
     ${searchBox("Search room number or type")}
     ${g.room ? `<button type="button" id="free" class="subtle">${icon("CircleMinus")}Unassign from room ${g.room}</button>` : ""}
     <div class="picker scroll" id="choices"></div>`);
@@ -451,7 +451,7 @@ function chooseGuest(r) {
   function refresh() {
     const query = lower(search.value);
     $("#choices").innerHTML = list.filter(g => matchesGuest(g,query)).map(g =>
-      `<button class="picker-row" type="button" data-choice="${g.id}">
+      `<button class="picker-row" type="button" data-choice="${g.id}" data-gender="${esc(g.gender)}">
         <span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}${g.gender ? `<small>${esc(g.gender)}</small>` : ""}</strong>
         <span class="tail">${g.room ? "Move from "+g.room : "Unassigned"}</span>
       </button>`).join("") || emptyResult("No other guests found");
@@ -501,9 +501,12 @@ function options() {
     ${button("editor","Pencil","Edit guest list")}
     ${button("import","Upload","Import guest list")}
     ${button("export","Download","Export to Excel")}
+    <hr>
     ${button("clear","RotateCcw","Clear all rooms")}
+    ${button("delete-all","Trash2","Delete all guests","option destructive")}
   </div>`);
   $("[data-action=clear]", sheet).disabled = !plan.guests.some(g => g.room);
+  $("[data-action=delete-all]", sheet).disabled = !plan.guests.length;
 }
 function clearAll() {
   show("Clear all rooms?", "<p>Everyone will return to Unassigned. Your guest list and room details will stay in place.</p>", "Clear rooms", () => {
@@ -513,6 +516,18 @@ function clearAll() {
   });
 }
 
+function deleteAllGuests() {
+  const count = plan.guests.length;
+  if (!count) return;
+  show("Delete all guests?", `<p>This removes ${plural(count,"guest")} from this browser, including anyone hidden by filters. All rooms will be empty. Room details will stay in place.</p>
+    <p class="hint">You can undo this before you close or refresh the page.</p>`, "Delete all guests", () => {
+    if (!change(next => { next.guests = []; }, "All guests deleted")) return;
+    clearGuestFilters();
+    clearRoomFilters();
+  });
+  $("#submit", sheet).classList.add("destructive");
+  $(".dialog-foot [data-action=close]", sheet).focus();
+}
 
 function importGuests() {
   show("Import guest list", `<p>Choose an Excel (.xlsx), CSV or text file. Use one row per guest.</p>
@@ -594,6 +609,7 @@ document.addEventListener("click", e => {
     case "pick": chooseGuest(r); break;
     case "info": roomInfo(r); break;
     case "clear": clearAll(); break;
+    case "delete-all": deleteAllGuests(); break;
     case "export": exportFile(); break;
     case "import": importGuests(); break;
     case "help": help(); break;

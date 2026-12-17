@@ -279,6 +279,10 @@ dialog[open]{animation:enter .16s ease-out}
 .help p{font-size:14px}
 .help strong{display:block;font-weight:600;color:#171717;letter-spacing:-.015em;margin-bottom:2px}
 .options{display:flex;flex-direction:column;gap:3px;margin:-5px -10px}
+.options hr{width:calc(100% - 24px);margin:6px auto;border:0;border-top:1px solid var(--line)}
+.option.destructive:not(:disabled){color:#bd2527}
+.btn.primary.destructive{background:#c5262a}
+.btn.primary.destructive:hover:not(:disabled){background:#ac1d21}
 .option{justify-content:flex-start;height:45px;padding-inline:12px;gap:13px}
 .option:not(:disabled):hover,.upload:hover{background:#f3f3f4}
 .upload{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;height:120px;border:1px dashed #acacb0;border-radius:14px;background:#fafafa}
@@ -447,6 +451,20 @@ dialog.editor{width:min(810px,calc(100vw - 30px))}
 .record input,.record select{border:1px solid transparent;border-radius:8px;background:#fff;outline:0;padding:0 8px;display:block;width:100%;height:37px;letter-spacing:-.01em}
 .record input::placeholder{color:#8b8b90}
 .record select{font-size:13px;padding-left:5px;cursor:pointer;background:#f6f6f7}
+/* Gender is optional. Other values keep the standard neutral styling. */
+:is([data-gender="Male"],select:has(option[value="Male"]:checked)){--guest-bg:#bedff6;--guest-ink:#204769}
+:is([data-gender="Female"],select:has(option[value="Female"]:checked)){--guest-bg:#fbcdda;--guest-ink:#712f48}
+[data-gender] .initials{background:var(--guest-bg,#f1f1f3);color:var(--guest-ink,#45454b)}
+.occupant[data-gender]{background:var(--guest-bg,#f3f3f5);color:var(--guest-ink,inherit)}
+.occupant[data-gender] :is(.grip .icon,.icon-btn){color:var(--guest-ink,#76767c)}
+.touch-chip[data-gender]{background:var(--guest-bg,#18181a);color:var(--guest-ink,white)}
+.touch-chip[data-gender] span{color:inherit}
+.record select[data-field="gender"]{background:var(--guest-bg,#f6f6f7);color:var(--guest-ink,inherit)}
+.field select[name="gender"]{background:var(--guest-bg,white);color:var(--guest-ink,#181818)}
+.breakdown [data-gender]::before,.gender-group h3::before{
+  content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--guest-bg,#dddde1)
+}
+.breakdown [data-gender]::before{margin-right:5px}
 .record input:hover,.record select:hover{border-color:#dbdbde}
 .record input:focus,.record select:focus{border-color:#88888b;box-shadow:0 0 0 3px #00000009}
 .record .room-cell{text-align:center;color:#777}
@@ -1202,7 +1220,7 @@ function guestEditor(file = null, entries = null) {
     label.textContent = importing ? "Adds unassigned guests" : deleted ? `${deleted} to remove` : plural(active.length,"guest");
     $("#breakdown").innerHTML = genderOptions.map(value => {
       const n = active.filter(g => g.gender === value).length;
-      return n ? `<span>${genderLabel(value)} <b>${n}</b></span>` : "";
+      return n ? `<span data-gender="${value}">${genderLabel(value)} <b>${n}</b></span>` : "";
     }).join("");
     $("#breakdown").hidden = !active.length;
     if (importing) submit.textContent = "Import " + active.length;
@@ -1487,6 +1505,7 @@ function enableTouchDrag() {
     g.scroller = g.grid ? $("#touchScroll",g.grid) : board;
     g.chip = document.createElement("div");
     g.chip.className = "touch-chip";
+    g.chip.dataset.gender = g.guest.gender;
     g.chip.setAttribute("aria-hidden","true");
     g.chip.innerHTML = `<strong class="truncate">${esc(g.guest.name)}</strong><span></span>`;
     document.body.append(g.chip);
@@ -1769,7 +1788,7 @@ function person(g, inRoom = false) {
   const subtitle = !inRoom && sort !== "Gender" && g.gender;
   const chip = g.room ? `<span class="marker">${g.room}</span>` : "";
   const label = !g.room ? "Assign " + name : `Move ${name} from room ${g.room}`;
-  return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}">
+  return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}" data-gender="${esc(g.gender)}">
     <button class="person" draggable="true" data-action="choose" title="${label}" aria-label="${label}">
       <span class="grip" aria-hidden="true">${icon("GripVertical")}</span>${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
       <span class="name">${name}${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</span>${inRoom ? "" : chip}
@@ -1794,7 +1813,7 @@ function drawGuests() {
   else if (sort === "Gender") {
     roster.innerHTML = genderOptions.map(value => {
       const group = list.filter(g => g.gender === value);
-      return group.length ? `<section class="gender-group"><h3>${genderLabel(value)} <span>${group.length}</span></h3>${group.map(g => person(g)).join("")}</section>` : "";
+      return group.length ? `<section class="gender-group" data-gender="${value}"><h3>${genderLabel(value)} <span>${group.length}</span></h3>${group.map(g => person(g)).join("")}</section>` : "";
     }).join("");
   } else roster.innerHTML = list.map(g => person(g)).join("");
 }
@@ -2028,7 +2047,7 @@ function editGuest(g) {
 }
 function chooseRoom(g) {
   show(g.room ? "Move guest" : "Assign a room", `
-    <div class="who"><span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}</strong>${g.room ? `<span class="marker">Room ${g.room}</span>` : ""}</div>
+    <div class="who" data-gender="${esc(g.gender)}"><span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}</strong>${g.room ? `<span class="marker">Room ${g.room}</span>` : ""}</div>
     ${searchBox("Search room number or type")}
     ${g.room ? `<button type="button" id="free" class="subtle">${icon("CircleMinus")}Unassign from room ${g.room}</button>` : ""}
     <div class="picker scroll" id="choices"></div>`);
@@ -2066,7 +2085,7 @@ function chooseGuest(r) {
   function refresh() {
     const query = lower(search.value);
     $("#choices").innerHTML = list.filter(g => matchesGuest(g,query)).map(g =>
-      `<button class="picker-row" type="button" data-choice="${g.id}">
+      `<button class="picker-row" type="button" data-choice="${g.id}" data-gender="${esc(g.gender)}">
         <span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}${g.gender ? `<small>${esc(g.gender)}</small>` : ""}</strong>
         <span class="tail">${g.room ? "Move from "+g.room : "Unassigned"}</span>
       </button>`).join("") || emptyResult("No other guests found");
@@ -2116,9 +2135,12 @@ function options() {
     ${button("editor","Pencil","Edit guest list")}
     ${button("import","Upload","Import guest list")}
     ${button("export","Download","Export to Excel")}
+    <hr>
     ${button("clear","RotateCcw","Clear all rooms")}
+    ${button("delete-all","Trash2","Delete all guests","option destructive")}
   </div>`);
   $("[data-action=clear]", sheet).disabled = !plan.guests.some(g => g.room);
+  $("[data-action=delete-all]", sheet).disabled = !plan.guests.length;
 }
 function clearAll() {
   show("Clear all rooms?", "<p>Everyone will return to Unassigned. Your guest list and room details will stay in place.</p>", "Clear rooms", () => {
@@ -2128,6 +2150,18 @@ function clearAll() {
   });
 }
 
+function deleteAllGuests() {
+  const count = plan.guests.length;
+  if (!count) return;
+  show("Delete all guests?", `<p>This removes ${plural(count,"guest")} from this browser, including anyone hidden by filters. All rooms will be empty. Room details will stay in place.</p>
+    <p class="hint">You can undo this before you close or refresh the page.</p>`, "Delete all guests", () => {
+    if (!change(next => { next.guests = []; }, "All guests deleted")) return;
+    clearGuestFilters();
+    clearRoomFilters();
+  });
+  $("#submit", sheet).classList.add("destructive");
+  $(".dialog-foot [data-action=close]", sheet).focus();
+}
 
 function importGuests() {
   show("Import guest list", `<p>Choose an Excel (.xlsx), CSV or text file. Use one row per guest.</p>
@@ -2209,6 +2243,7 @@ document.addEventListener("click", e => {
     case "pick": chooseGuest(r); break;
     case "info": roomInfo(r); break;
     case "clear": clearAll(); break;
+    case "delete-all": deleteAllGuests(); break;
     case "export": exportFile(); break;
     case "import": importGuests(); break;
     case "help": help(); break;

@@ -270,6 +270,10 @@ dialog[open]{animation:enter .16s ease-out}
 .help p{font-size:14px}
 .help strong{display:block;font-weight:600;color:#171717;letter-spacing:-.015em;margin-bottom:2px}
 .options{display:flex;flex-direction:column;gap:3px;margin:-5px -10px}
+.options hr{width:calc(100% - 24px);margin:6px auto;border:0;border-top:1px solid var(--line)}
+.option.destructive:not(:disabled){color:#bd2527}
+.btn.primary.destructive{background:#c5262a}
+.btn.primary.destructive:hover:not(:disabled){background:#ac1d21}
 .option{justify-content:flex-start;height:45px;padding-inline:12px;gap:13px}
 .option:not(:disabled):hover,.upload:hover{background:#f3f3f4}
 .upload{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;height:120px;border:1px dashed #acacb0;border-radius:14px;background:#fafafa}
@@ -438,6 +442,20 @@ dialog.editor{width:min(810px,calc(100vw - 30px))}
 .record input,.record select{border:1px solid transparent;border-radius:8px;background:#fff;outline:0;padding:0 8px;display:block;width:100%;height:37px;letter-spacing:-.01em}
 .record input::placeholder{color:#8b8b90}
 .record select{font-size:13px;padding-left:5px;cursor:pointer;background:#f6f6f7}
+/* Gender is optional. Other values keep the standard neutral styling. */
+:is([data-gender="Male"],select:has(option[value="Male"]:checked)){--guest-bg:#bedff6;--guest-ink:#204769}
+:is([data-gender="Female"],select:has(option[value="Female"]:checked)){--guest-bg:#fbcdda;--guest-ink:#712f48}
+[data-gender] .initials{background:var(--guest-bg,#f1f1f3);color:var(--guest-ink,#45454b)}
+.occupant[data-gender]{background:var(--guest-bg,#f3f3f5);color:var(--guest-ink,inherit)}
+.occupant[data-gender] :is(.grip .icon,.icon-btn){color:var(--guest-ink,#76767c)}
+.touch-chip[data-gender]{background:var(--guest-bg,#18181a);color:var(--guest-ink,white)}
+.touch-chip[data-gender] span{color:inherit}
+.record select[data-field="gender"]{background:var(--guest-bg,#f6f6f7);color:var(--guest-ink,inherit)}
+.field select[name="gender"]{background:var(--guest-bg,white);color:var(--guest-ink,#181818)}
+.breakdown [data-gender]::before,.gender-group h3::before{
+  content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--guest-bg,#dddde1)
+}
+.breakdown [data-gender]::before{margin-right:5px}
 .record input:hover,.record select:hover{border-color:#dbdbde}
 .record input:focus,.record select:focus{border-color:#88888b;box-shadow:0 0 0 3px #00000009}
 .record .room-cell{text-align:center;color:#777}

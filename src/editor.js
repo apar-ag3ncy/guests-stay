@@ -66,7 +66,7 @@ function guestEditor(file = null, entries = null) {
     label.textContent = importing ? "Adds unassigned guests" : deleted ? `${deleted} to remove` : plural(active.length,"guest");
     $("#breakdown").innerHTML = genderOptions.map(value => {
       const n = active.filter(g => g.gender === value).length;
-      return n ? `<span>${genderLabel(value)} <b>${n}</b></span>` : "";
+      return n ? `<span data-gender="${value}">${genderLabel(value)} <b>${n}</b></span>` : "";
     }).join("");
     $("#breakdown").hidden = !active.length;
     if (importing) submit.textContent = "Import " + active.length;
