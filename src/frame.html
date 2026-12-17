@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Mahima &amp; Jay · Room planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11'/%3E%3Cg stroke='white' stroke-width='2' fill='none'%3E%3Ccircle cx='15' cy='20' r='9'/%3E%3Ccircle cx='25' cy='20' r='9'/%3E%3C/g%3E%3C/svg%3E">
+<style>{{styles}}</style>
+</head>
+<body>
+{{icons}}
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 49 44" class="rings" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2.35">
+        <circle cx="16.4" cy="26.1" r="12.8"/><circle cx="32.6" cy="26.1" r="12.8"/>
+      </g>
+      <path fill="currentColor" d="M24.5.5q.8 6.1 5.8 6.7-5 .7-5.8 6.5-.9-5.8-5.8-6.5 4.9-.6 5.8-6.7"/>
+      <path d="M13 5.5l2 2.9m20.9-2.9-2 2.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>
+    <span>Mahima <i>&amp;</i> Jay</span>
+  </div>
+  <span class="venue"><i data-icon="MapPin"></i>Ramee Royal</span>
+  <div class="top-actions">
+    <span class="saved" id="saved" title="Your plan is saved in this browser"><i data-icon="CircleCheck"></i><span>Saved locally</span></span>
+    <div class="history">
+      <button class="icon-btn" id="undo" aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled><i data-icon="Undo2"></i></button>
+      <button class="icon-btn" id="redo" aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled><i data-icon="Redo2"></i></button>
+    </div>
+    <button class="btn primary" id="export" title="Export Excel workbook" aria-label="Export Excel workbook"><i data-icon="Download"></i><span>Export</span></button>
+    <button class="icon-btn more" id="more" title="Plan options" aria-label="Plan options"><i data-icon="Ellipsis"></i></button>
+  </div>
+</header>
+<nav class="mobile-switch" aria-label="Planner sections">
+  <button data-panel="people" aria-pressed="true">Guests <span id="mobileGuests">0</span></button>
+  <button data-panel="rooms" aria-pressed="false">Rooms <span>68</span></button>
+</nav>
+<main data-page="people">
+  <aside class="people" aria-labelledby="peopleTitle">
+    <div class="people-head">
+      <div class="heading">
+        <h2 id="peopleTitle">Guests <span class="count" id="guestsCount">0</span></h2>
+        <div class="people-actions" hidden>
+          <button class="icon-btn" data-action="import" title="Import guest list" aria-label="Import guest list"><i data-icon="Upload"></i></button>
+          <button class="btn primary small" data-action="add"><i data-icon="Plus"></i>Add</button>
+        </div>
+      </div>
+      <p class="summary" id="guestsStats"></p>
+      <div id="guestTools" hidden>
+        <div class="tools">
+          <label class="search"><i data-icon="Search"></i><input type="search" id="guestQuery" placeholder="Search guests" aria-label="Search guests"></label>
+          <button class="icon-btn outline" id="guestFilter" aria-label="Filter and sort guests" title="Filter and sort guests"><i data-icon="SlidersHorizontal"></i></button>
+        </div>
+        <div class="segmented" id="guestStatus" aria-label="Guest status">
+          <button data-status="All" aria-pressed="true">All</button>
+          <button data-status="Unassigned" aria-pressed="false">Unassigned</button>
+          <button data-status="Assigned" aria-pressed="false">Assigned</button>
+        </div>
+      </div>
+    </div>
+    <div class="welcome">
+      {{luggage}}
+      <h3>Start your guest list</h3>
+      <p class="wide-copy">Add your guests, then drag their<br>names into rooms.</p>
+      <p class="touch-copy">Add your guests, then tap a name<br>to choose a room.</p>
+      <button class="btn primary" data-action="add"><i data-icon="Plus"></i>Add guests</button>
+      <button class="btn plain" data-action="import"><i data-icon="Upload"></i>Import list</button>
+    </div>
+    <div id="guestList" class="scroll" hidden></div>
+    <div class="people-foot">
+      <button class="btn outline" data-action="editor"><i data-icon="Pencil"></i>Edit guest list</button>
+      <button class="icon-btn" data-action="help" title="How it works" aria-label="How it works"><i data-icon="CircleHelp"></i></button>
+      <span class="return-hint"><i data-icon="ArrowLeft"></i>Drop here to unassign</span>
+    </div>
+  </aside>
+  <section class="rooms" aria-labelledby="roomsTitle">
+    <div class="rooms-head">
+      <div class="heading">
+        <div>
+          <h1 id="roomsTitle">Rooms <span class="count" id="roomsCount">68</span></h1>
+          <p class="summary" id="roomsStats"></p>
+        </div>
+        <div class="tools">
+          <label class="search"><i data-icon="Search"></i><input type="search" id="roomQuery" placeholder="Search rooms" aria-label="Search rooms by number, type or guest"></label>
+          <button id="roomFilter" class="btn outline"><i data-icon="SlidersHorizontal"></i>Filters<span hidden id="filterCount"></span></button>
+          <div id="views" class="segmented" aria-label="Room view">
+            <button title="Grid view" aria-label="Grid view" data-view="grid" aria-pressed="true"><i data-icon="LayoutGrid"></i></button>
+            <button title="List view" aria-label="List view" data-view="list" aria-pressed="false"><i data-icon="List"></i></button>
+          </div>
+        </div>
+      </div>
+      <div id="types" aria-label="Room category"></div>
+    </div>
+    <div class="board scroll" id="board" tabindex="0" role="region" aria-label="Room assignments">
+      <div id="cards"></div>
+    </div>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+<input type="file" accept=".xlsx,.csv,.txt,.tsv" id="file" hidden>
+<script>/* {{license}} */
+{{library}}
+</script>
+<script>
+"use strict";
+{{inventory}}
+{{workbook}}
+{{editor}}
+{{app}}
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+node_modules/
+tmp/
+.DS_Store
+*.xls
+*.xlsx
+*.csv
+*.tsv
+*.pdf

@@ -1,0 +1,15 @@
+# Mahima & Jay · Room planner
+
+Open **index.html** directly in a browser. It works offline without installing anything.
+
+- Use **Add guests** to paste one guest per line. Open **Edit guest list** to add rows or change names, mobile numbers and genders in one place. Editing a name keeps its room assignment. **Undo** reverses the entire save.
+- **Import list** accepts .xlsx, .csv, .tsv and .txt. Use one guest per row with a Name column or separate First Name and Last Name columns. Mobile and Gender are optional. Choose one worksheet at a time, correct any entries, then select **Import**. Imports append new guests, including repeated names.
+- A Gender or Sex column groups guests by gender and sorts their names alphabetically within each group. Empty and unrecognized values remain Unspecified. The preview shows unfamiliar values so you can correct them. To change sorting or filter by gender, use the control beside **Search guests**.
+- Drag a guest to a room, or click their name to choose a room. Use the × beside a room occupant to unassign them.
+- The 68 pink rooms include 21 doubles, 35 triples and 12 rooms with no listed capacity. The latter start with no limit (∞). Select their room heading to set an optional limit.
+- The plan is stored in this browser on this device. Reopen the same file at the same path in the same browser. Private sessions and clearing browser storage can remove saved changes.
+- **Export** downloads an Excel workbook with all rooms and a separate Unassigned worksheet. It is a report. Importing a guest list adds names without restoring assignments.
+
+## Development
+
+Edit the files in `src/`, then run `npm ci` and `npm run build` to regenerate the standalone file. Run `npm test` with Node 20+ to check inventory, assignment, sorting and import rules. The optional `npm start` command serves the planner at http://127.0.0.1:4173 with its own browser storage.

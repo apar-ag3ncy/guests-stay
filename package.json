@@ -1,0 +1,14 @@
+{
+  "name": "guests-stay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local room planner for Mahima & Jay",
+  "scripts": {
+    "build": "node build.cjs",
+    "start": "node serve.cjs",
+    "test": "node --test checks/*.test.cjs"
+  },
+  "devDependencies": {
+    "fflate": "0.8.4"
+  }
+}

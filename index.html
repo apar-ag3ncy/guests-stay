@@ -1,0 +1,1838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Mahima &amp; Jay · Room planner</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11'/%3E%3Cg stroke='white' stroke-width='2' fill='none'%3E%3Ccircle cx='15' cy='20' r='9'/%3E%3Ccircle cx='25' cy='20' r='9'/%3E%3C/g%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;color:#171717;background:white;font-size:14px;-webkit-font-smoothing:antialiased;--bg:#f6f6f7;--line:#e6e6e7;--muted:#69696f;--side:clamp(310px,26vw,400px);--gutter:clamp(24px,2.75vw,55px);--pad:clamp(22px,2.1vw,38px)}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;font-weight:500;white-space:nowrap;border-radius:10px;transition:background .15s,color .15s,box-shadow .15s,transform .14s;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default;color:#bcbcc0}
+button:active:not(:disabled){transform:scale(.974)}
+:focus-visible{outline:2px solid #333;outline-offset:2px}
+input,textarea,select{min-width:0;outline:none}
+h1,h2,h3,p{margin:0}
+svg.icon{display:block;width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn,.icon-btn{height:40px;flex:none}
+.icon-btn{width:38px;height:38px;border-radius:50%}
+.btn{padding:0 18px;font-size:14px;letter-spacing:-.015em;border-radius:24px;font-weight:550}
+.btn.small{height:34px;padding:0 14px 0 11px;gap:4px;font-size:13px}
+.btn.primary,.icon-btn.primary{background:#181818;color:#fff}
+.btn.primary:disabled{background:#e7e7e8;color:#8d8d91}
+.btn.plain{background:transparent}
+.outline{border:1px solid #dedee1;background:#fff;color:#252525}
+.btn.outline{border-radius:11px;padding:0 15px}
+.btn.outline .icon{width:16px}
+.outline.active{border-color:#232323;box-shadow:inset 0 0 0 .3px #232323}
+.subtle{color:var(--muted);font-size:13px;font-weight:450}
+.subtle .icon{width:16px;height:16px}
+@media(hover:hover){
+  .btn.primary:hover:not(:disabled){background:#353535}
+  .icon-btn:hover:not(:disabled),.plain:hover,.segmented button:hover:not([aria-pressed="true"]){background:#0000000a}
+  .outline:hover:not(:disabled){background:#fafafa;border-color:#b2b2b6}
+  .subtle:hover{color:#111}
+}
+.top,.brand,.venue,.top-actions,.saved,.history,.heading,.tools,.people-actions,.segmented,.search,.summary,.people-foot,.return-hint,.mobile-switch{display:flex;align-items:center}
+.top{flex:none;min-height:79px;border-bottom:1px solid var(--line);padding:0 var(--pad);position:relative;z-index:2}
+.brand{gap:13px;font-family:"New York",Baskerville,"Iowan Old Style",Georgia,serif;font-size:27px;letter-spacing:-1.05px;line-height:1.1;font-weight:500;white-space:nowrap}
+.brand i{font-family:Baskerville,Georgia,serif;font-size:.93em;font-weight:400}
+.rings{width:40px;height:40px}
+.venue{height:24px;margin-left:24px;padding-left:22px;border-left:1px solid #ddd;gap:7px;font-weight:500;color:#56565a;letter-spacing:-.02em}
+.venue .icon,.saved .icon{width:16px;height:16px}
+.top-actions{margin-left:auto;gap:12px}
+.saved{font-size:13px;letter-spacing:-.01em;color:var(--muted);gap:7px}
+.saved.failed{color:#171717;font-weight:600}
+.history{gap:2px;margin:0 5px 0 10px;position:relative;padding-left:16px}
+.history::before{content:"";height:22px;width:1px;background:var(--line);position:absolute;left:0}
+#export{height:39px;padding:0 19px;gap:8px}
+#export .icon{width:17px;height:17px}
+.more{border:1px solid #dedee1}
+.more .icon{width:19px;height:19px;stroke-width:2.4}
+.mobile-switch{display:none}
+main{flex:1;min-height:0;display:grid;grid-template-columns:var(--side) 1fr;grid-template-rows:100%}
+.people,.rooms{display:flex;flex-direction:column;min-width:0;min-height:0}
+.people{position:relative;border-right:1px solid var(--line)}
+.rooms{background:var(--bg)}
+.people-head,.rooms-head{padding:32px var(--pad) 0;flex:none}
+.rooms-head{padding-inline:var(--gutter)}
+.heading{justify-content:space-between;gap:12px}
+h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;font-weight:650;display:flex;align-items:center;gap:11px}
+.count{font-size:14px;font-weight:550;letter-spacing:-.02em;display:inline-flex;align-items:center;justify-content:center;height:25px;min-width:25px;padding:0 8px;border-radius:24px;color:#505055;background:#ebebed;font-variant-numeric:tabular-nums}
+.people .count{background:#f0f0f2}
+.summary{margin-top:8px;font-size:14px;letter-spacing:-.012em;line-height:20px;color:var(--muted);gap:10px}
+.summary::first-letter{color:#222}
+.summary b{font-weight:400}
+.dot{height:3px;width:3px;display:inline-block;background:currentColor;border-radius:50%;opacity:.68;flex:none}
+.scroll{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c7c7ca transparent}
+.welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 16px 54px;min-height:0;overflow:auto}
+.welcome>*{flex:none}
+.luggage{width:clamp(145px,12.2vw,188px);margin-bottom:23px}
+.welcome h3{font-size:20px;letter-spacing:-.036em;font-weight:630;line-height:1.25}
+.welcome p{font-size:14px;line-height:1.52;color:var(--muted);letter-spacing:-.01em;margin-top:9px}
+.welcome .primary{margin-top:24px;height:43px;padding-inline:22px 25px;font-size:15px}
+.welcome .plain{margin-top:8px;font-size:14px}
+.welcome .plain .icon{width:16px;height:16px}
+.people-foot{flex:none;margin-inline:var(--pad);border-top:1px solid var(--line);justify-content:flex-start;height:64px}
+.people-foot button{height:38px}
+.return-hint{display:none;gap:8px;font-weight:550}
+.people-actions{gap:6px;margin-left:auto}
+#guestTools{margin:24px 0 8px}
+.tools{gap:10px}
+.search{height:40px;gap:9px;border:1px solid #dedee1;background:white;border-radius:11px;color:var(--muted);padding:0 12px;width:clamp(170px,16.2vw,260px);transition:border-color .15s,box-shadow .15s}
+.search .icon{width:17px;height:17px}
+.search input{background:transparent;border:none;height:100%;padding:0;outline:none;color:#171717;font-size:14px;letter-spacing:-.01em;width:100%}
+.search input::placeholder,textarea::placeholder,.field input::placeholder{color:#828287;opacity:1}
+.search:focus-within,.field :is(input,select,textarea):focus{border-color:#8f8f92;box-shadow:0 0 0 3px #1515150b;outline:0}
+.segmented{padding:3px;border-radius:11px;background:#e8e8ea;gap:2px;flex:none}
+.segmented button{color:#737378;flex:1;height:34px;min-width:36px;font-size:13px;border-radius:8px}
+.segmented button[aria-pressed=true]{color:#141414;background:white;box-shadow:0 1px 4px #00000019,0 0 0 .5px #00000008}
+#views{margin-left:4px}
+#views .icon{width:17px;height:17px;stroke-width:1.9}
+#types{display:flex;align-items:center;gap:8px;margin-top:26px;overflow:auto;scrollbar-width:none;padding:4px;margin-inline:-4px}
+#types::-webkit-scrollbar{display:none}
+#types button{height:34px;flex:none;color:#505056;letter-spacing:-.012em;font-size:13px;border-radius:24px;padding:0 16px;border:1px solid #e0e0e3;background:white;font-weight:500}
+#types button:hover{border-color:#999}
+#types button[aria-pressed=true]{background:#1c1c1e;color:white;border-color:#1c1c1e}
+#filterCount{border-radius:30px;padding:2px 5px;font-size:11px;background:#222;color:white}
+.board{padding:20px var(--gutter) 45px;flex:1;outline-offset:-3px}
+.board:focus-visible{outline:1px solid #bfbfbf}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(249px,18vw,313px)),1fr));gap:clamp(14px,1.2vw,23px);align-items:start}
+.room{min-width:0;background:#fff;padding:19px;border:1px solid #e5e5e7;border-radius:18px;box-shadow:0 2px 5px #00000004,0 1px 2px #00000004;transition:box-shadow .16s,background .16s,border-color .16s;display:flex;flex-direction:column;gap:17px}
+.room-head{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;white-space:normal;text-align:left;justify-content:flex-start;border-radius:7px}
+.bed{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:#f3f3f4;color:#282829}
+.bed .icon{width:23px;height:23px;stroke-width:1.6}
+.room-info{display:contents}
+.bed{grid-area:1/1/3/2}
+.room-info strong{grid-area:1/2/2/3}
+.room-info small{grid-area:2/2/3/4}
+.capacity{grid-area:1/3/2/4}
+.touch-copy{display:none}
+.room-info strong{font-size:18px;font-weight:620;line-height:1.15;letter-spacing:-.035em}
+.room-info small{font-size:13px;font-weight:400;color:var(--muted);line-height:1.25;letter-spacing:-.01em}
+.capacity{margin-left:auto;display:inline-flex;align-items:center;font-weight:500;gap:5px;font-size:13px;white-space:nowrap;color:#505055;letter-spacing:0;font-variant-numeric:tabular-nums;align-self:flex-start;padding-top:3px}
+.capacity .icon{width:16px;height:16px}
+.capacity.full{color:#151515;font-weight:600}
+.room-body{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:80px}
+.drop{flex:1;min-height:34px;width:100%;border:1px dashed #ceced2;color:#78787e;background:#fcfcfc;border-radius:11px;font-size:13px;letter-spacing:-.008em;font-weight:450;gap:7px}
+.drop .icon{width:16px;height:16px}
+.room.filled .drop{border-radius:8px}
+@media (hover:hover){.room:hover{border-color:#d5d5d8;box-shadow:0 3px 10px #00000007}.drop:hover{color:#171717;border-color:#86868b;background:#f7f7f7}.room-head:hover .bed{background:#eaeaec}}
+#cards.list{grid-template-columns:1fr;gap:9px}
+#cards.list .room{padding:14px 18px;display:grid;grid-template-columns:minmax(230px,32%) 1fr;align-items:center;gap:22px;border-radius:14px}
+.list .room-body{min-height:42px;display:flex;flex-flow:row wrap;align-items:stretch;justify-content:flex-start}
+.list .drop{flex:1;max-width:190px;min-width:116px;border-radius:9px}
+.list .room:not(.filled) .drop{max-width:100%}
+.list .capacity{align-self:center;padding:0}
+.list .occupant{max-width:100%;flex:0 1 auto}
+#guestTools .search{flex:1;background:#fafafa;width:0}
+#guestFilter{height:40px;width:40px;border-radius:11px}
+#guestStatus{margin-top:12px;background:#f0f0f2}
+#guestStatus button{height:30px;font-size:12.5px;letter-spacing:-.012em;padding:0 6px;flex:auto}
+#guestStatus button:first-child{flex:.8}
+#guestList{padding:2px calc(var(--pad) - 9px) 24px;flex:1}
+.guest-row,.occupant{display:flex;align-items:center;min-width:0}
+.guest-row{min-height:55px;border-radius:11px;padding:0 5px 0 8px;gap:2px}
+.guest-row>.icon-btn,.occupant>.icon-btn{width:29px;height:29px;flex:none;color:#888}
+.guest-row>.icon-btn .icon{width:17px;stroke-width:2.3}
+.occupant{flex:1;min-height:38px;background:#f3f3f5;border-radius:8px;padding:0 4px 0 8px}
+.occupant>.icon-btn .icon{width:14px}
+.person{display:flex;flex:1;justify-content:flex-start;min-width:0;text-align:left;gap:9px;align-self:stretch;cursor:grab;user-select:none;-webkit-user-select:none;letter-spacing:-.016em;overflow:hidden}
+.person>*{pointer-events:none}
+.person:active{cursor:grabbing}
+.person .icon{width:15px;color:#9d9da2}
+.person .name,.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.person .name{font-weight:500}
+.guest-row .name{font-size:14.5px}
+.occupant .person{font-size:13px;gap:6px}
+.marker{margin-left:auto;flex:none;font-size:12px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#36363a;background:#efeff1;border-radius:7px;padding:5px 8px}
+.initials{width:32px;height:32px;border-radius:50%;background:#f1f1f3;display:grid;place-items:center;flex:none;font-size:12px;color:#45454b;font-weight:580;letter-spacing:-.01em}
+@media(hover:hover){.guest-row:hover,.picker-row:hover:not(:disabled){background:#f7f7f8}.occupant:hover{background:#ececee}}
+.moving{opacity:.38}
+.dragging .room,.dragging .people{transition:none}
+.room.over{border-color:#191919;box-shadow:0 0 0 1px #191919,0 8px 28px #0001}
+.room.over .drop{border-color:#181818;background:#f2f2f3;color:#151515}
+.room.over.blocked{box-shadow:0 0 0 1px #777;background:#eee;border-color:#777}
+.dragging.assigned .return-hint{display:flex}
+.dragging.assigned .people-foot button{display:none}
+.dragging.assigned .people-foot{justify-content:center;border:1px dashed #777;border-radius:12px;margin-bottom:12px}
+.people.over{background:#f1f1f2;box-shadow:inset 0 0 0 2px #252525}
+.empty{grid-column:1/-1;min-height:170px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);padding:24px 0}
+.empty strong{color:#292929;font-size:16px;letter-spacing:-.02em}
+.empty button{text-decoration:underline;text-underline-offset:3px;color:#303030;height:30px}
+
+
+/* A single, keyboard-accessible sheet for editing and choosing. */
+dialog{border:1px solid #0000000e;border-radius:24px;padding:0;color:#181818;box-shadow:0 24px 90px #0003,0 2px 10px #0001;width:min(450px,calc(100vw - 28px));max-width:none;max-height:90dvh;overflow:hidden}
+dialog::backdrop{background:#1414184a;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+dialog[open]{animation:enter .16s ease-out}
+@keyframes enter{from{opacity:0;transform:scale(.98) translateY(6px)}}
+#dialogForm{display:flex;flex-direction:column;max-height:calc(90dvh - 2px)}
+.dialog-title,.dialog-foot,.who,.add-options,.pair,.picker-row,.help>div{display:flex;align-items:center;gap:12px}
+.dialog-title{justify-content:space-between;padding:21px 21px 17px 26px}
+.dialog-title h2{font-size:23px;letter-spacing:-.038em;overflow-wrap:anywhere}
+.dialog-title .icon-btn{width:32px;height:32px;flex:none;background:#f3f3f4}
+.dialog-title .icon-btn:hover{background:#e9e9ea}
+.dialog-body{overflow:auto;overscroll-behavior:contain;padding:4px 26px 25px;display:flex;flex-direction:column;gap:17px;align-items:stretch}
+.dialog-body>*{flex:none}
+.dialog-body p{line-height:1.55;color:#525258}
+.dialog-body p:not(.truncate){overflow-wrap:anywhere}
+.dialog-foot{justify-content:flex-end;padding:17px 23px;gap:8px;border-top:1px solid #ededee}
+.dialog-foot .push{margin-right:auto}
+.dialog-foot .btn.plain{padding:0 12px}
+.field{font-weight:540;font-size:13.5px;display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:1;min-width:0}
+.field :is(input,select,textarea){display:block;border:1px solid #d8d8db;background:#fff;border-radius:11px;padding:12px;font-size:15px;width:100%;font-weight:400;outline:none;color:#181818}
+.field textarea{resize:vertical;line-height:1.55;min-height:84px;max-height:28vh}
+.field input,.field select{height:44px;padding-block:0}
+.add-options{justify-content:space-between}
+.hint,.dialog-body p.hint{color:var(--muted);font-size:13px}
+#showDetails,.add-options .subtle,.dialog-body>.subtle{height:26px;color:#3c3c3f;font-weight:500;align-self:flex-start}
+#showDetails:hover,.add-options .subtle:hover,.dialog-body>.subtle:hover{color:#111;text-decoration:underline;text-underline-offset:4px}
+.who{font-size:15px}
+.who strong,.picker-row strong{font-weight:550;letter-spacing:-.016em}
+.who .marker{font-size:13px}
+.tail{margin-left:auto;color:#69696c;font-size:12.5px;max-width:47%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picker-search{width:100%;height:43px}
+.picker{max-height:44dvh;margin-inline:-9px;min-height:52px;flex:1 0 auto;border-top:1px solid #efeff0;padding-top:4px}
+.picker-row{padding:12px 9px;width:100%;text-align:left;justify-content:flex-start;font-weight:400;white-space:normal;min-height:50px}
+.picker-row .tail{flex:none}
+.picker-row small{display:block;font-size:12.5px;color:var(--muted);margin-top:4px}
+.picker-row:disabled>*{color:var(--muted)}
+.picker-row:disabled .tail{background:#f3f3f4;padding:4px 9px;border-radius:20px}
+.help{display:grid;gap:19px}
+.help>div{align-items:flex-start;gap:16px}
+.help>div .icon{margin-top:2px}
+.help p{font-size:14px}
+.help strong{display:block;font-weight:600;color:#171717;letter-spacing:-.015em;margin-bottom:2px}
+.options{display:flex;flex-direction:column;gap:3px;margin:-5px -10px}
+.option{justify-content:flex-start;height:45px;padding-inline:12px;gap:13px}
+.option:not(:disabled):hover,.upload:hover{background:#f3f3f4}
+.upload{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;height:120px;border:1px dashed #acacb0;border-radius:14px;background:#fafafa}
+.upload .icon{width:25px;height:25px}
+.preview{display:grid;gap:10px}
+#notice{position:fixed;z-index:9;left:50%;bottom:max(25px,env(safe-area-inset-bottom));transform:translate(-50%,15px);background:#1c1c1e;color:white;pointer-events:none;padding:13px 21px;line-height:1.4;font-size:14px;box-shadow:0 6px 24px #0002;border-radius:25px;opacity:0;transition:opacity .18s,transform .18s;max-width:90%;text-align:center;width:max-content;overflow-wrap:anywhere}
+#notice.show{opacity:1;transform:translate(-50%,0)}
+.dialog-body #error{color:#171717;font-weight:520;font-size:14px;background:#f0f0f1;padding:10px 13px;border-radius:10px}
+@media(min-width:1640px){
+  #cards:not(.list){grid-template-columns:repeat(auto-fill,minmax(272px,1fr))}
+}
+@media(max-width:1180px){
+  :root{--gutter:24px;--pad:22px;--side:300px}
+  .room{padding:16px;gap:15px}
+  .room-head{column-gap:10px}
+  .room-info small{font-size:12px}
+  .room-info strong{font-size:17px}
+  .bed{width:37px;height:37px}
+  .rooms-head .tools{gap:8px}
+  #types{gap:6px}
+  #types button{padding-inline:12px}
+}
+@media(max-width:1000px){
+  :root{--gutter:20px;--pad:18px;--side:278px}
+  .top{min-height:70px}
+  .brand{font-size:24px;gap:10px}
+  .venue{font-size:13px;margin-left:17px;padding-left:16px}
+  .top-actions{gap:8px}
+  .history{margin:0 4px;padding-left:10px}
+  .saved span{display:none}
+  .rooms-head,.people-head{padding-top:24px}
+  .rooms-head .heading{align-items:stretch;flex-direction:column;gap:18px}
+  .rooms-head .heading>div:first-child{display:flex;align-items:center;justify-content:space-between}
+  .rooms-head .summary{margin:0}
+  .rooms-head .search{flex:1}
+  #types{margin-top:13px}
+  .board{padding-top:13px}
+  #cards:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .room-head{column-gap:8px}
+  .room{padding:14px}
+  .room-info small{font-size:12px}
+  .capacity{font-size:12px;gap:4px}
+  .bed{width:32px;height:32px;border-radius:10px}
+  .bed .icon{width:19px;height:19px}
+  #cards.list .room{grid-template-columns:215px 1fr;gap:18px}
+  .welcome{padding-inline:8px}
+  .people-actions{gap:1px}
+  #guestStatus button{font-size:12px}
+}
+@media(min-width:761px) and (max-width:865px){
+  .venue{display:none}
+}
+@media(max-width:760px){
+  :root{--pad:20px;--gutter:20px}
+  .top{min-height:65px;padding:0 16px}
+  .rings{width:32px;height:32px}
+  .brand{font-size:23px;gap:8px}
+  .venue{display:none}
+  .top-actions{gap:5px}
+  #export{height:36px;padding:0 14px}
+  .more{width:35px;height:35px}
+  .history{padding:0;margin:0;gap:1px}
+  .history::before{display:none}
+  .history button{width:33px;height:37px}
+  .mobile-switch{display:flex;gap:4px;padding:4px;background:#efeff1;border-radius:12px;margin:12px var(--pad) 0}
+  .mobile-switch button{flex:1;font-size:14px;gap:7px;border-radius:9px;height:35px;color:var(--muted)}
+  .mobile-switch button[aria-pressed=true]{background:#fff;color:#131313;box-shadow:0 1px 5px #0001}
+  .mobile-switch span{font-size:12px;color:var(--muted)}
+  main{display:flex;flex-direction:column}
+  main[data-page=people] .rooms,main[data-page=rooms] .people{display:none}
+  .people,.rooms{border:none;flex:1}
+  .people-head,.rooms-head{padding-top:20px}
+  .rooms-head{background:#fff;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .rooms-head .heading>div:first-child{display:none}
+  .summary{font-size:13px;margin-top:6px}
+  .welcome{padding-bottom:30px}
+  .touch-copy{display:inline}
+  .wide-copy{display:none}
+  .people-foot{height:52px}
+  .search input,.field :is(input,select,textarea){font-size:16px}
+  .search input::placeholder{font-size:14px}
+  #guestTools{margin:17px 0 8px}
+  #guestStatus button{height:33px;font-size:13px}
+  .people-actions{gap:7px}
+  .room-body{min-height:66px}
+  .drop{min-height:41px}
+  .room-info small{font-size:13px}
+  .occupant{min-height:41px}
+  .guest-row .name{font-size:15px}
+  .occupant .person{font-size:14px}
+  .occupant>.icon-btn,.guest-row>.icon-btn{height:34px;width:34px}
+  .picker{max-height:40dvh}
+  .picker-row{min-height:55px}
+  #types{margin-top:11px}
+  .board{padding-bottom:max(24px,env(safe-area-inset-bottom))}
+  .dialog-body{padding-inline:20px}
+  .dialog-title{padding:18px 18px 14px 20px}
+  .dialog-title h2{font-size:21px}
+  .dialog-foot{padding:14px 18px}
+}
+@media(max-width:535px){
+  :root{--pad:17px;--gutter:15px}
+  #export{width:35px;padding:0;height:35px}
+  #export span,.saved:not(.failed){display:none}
+  .top{padding:0 13px}
+  .brand{font-size:22px}
+  .history button{width:30px}
+  #cards:not(.list){grid-template-columns:1fr}
+  .room{padding:16px;gap:14px}
+  .bed{width:40px;height:40px}
+  .bed .icon{width:22px;height:22px}
+  .room-info strong{font-size:18px}
+  .room-head{column-gap:11px}
+  .capacity{font-size:13px}
+  #views{display:none}
+  .rooms-head .heading .search{width:0}
+  .rooms-head .btn{padding-inline:13px}
+  #cards.list .room{display:flex;align-items:stretch;gap:12px}
+  #cards.list .room-body{display:flex;flex-direction:column}
+  .list .drop{max-width:100%}
+}
+@media(max-width:365px){
+  #redo{display:none}
+  .brand{font-size:20px;gap:6px}
+  .btn.outline{gap:5px}
+  .add-options{gap:4px}
+  .dialog-foot{gap:3px}
+}
+@media(max-height:695px){
+  .welcome{padding-block:12px}
+  .luggage{width:120px;margin-bottom:14px}
+  .welcome .primary{margin-top:16px}
+  .people-head,.rooms-head{padding-top:18px}
+  .people-foot{height:48px}
+}
+@media(max-height:565px){
+  .luggage{display:none}
+  .welcome{justify-content:safe center}
+  .top{min-height:52px}
+  .welcome .plain{margin-top:1px}
+  .people-foot{display:none}
+  .picker{max-height:35dvh}
+  .rooms-head{padding-top:10px}
+  #types{margin-top:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* The same editor is used for existing names and new spreadsheet rows. */
+.people-foot{gap:9px}
+.people-foot .btn{flex:1;font-size:13.5px}
+.people-foot .icon-btn{color:#636366}
+.guest-row>.icon-btn .icon{width:15px;stroke-width:1.7;color:#717176}
+.name small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px}
+.gender-group h3{display:flex;gap:7px;align-items:center;position:sticky;z-index:1;top:0;background:white;color:#525256;padding:13px 9px 10px;font-size:13px;line-height:17px;border-bottom:1px solid #eee;font-weight:570;letter-spacing:-.015em}
+.gender-group h3 span{font-variant-numeric:tabular-nums;color:#727277;font-weight:440}
+dialog.editor{width:min(810px,calc(100vw - 30px))}
+.editor .dialog-body{gap:14px;padding-bottom:18px}
+.editor .dialog-title{padding-bottom:16px}
+.file-bar,.edit-tools,.breakdown,.record{display:flex;align-items:center;gap:10px}
+.edit-tools{justify-content:space-between}
+.edit-tools .search{width:min(100%,295px)}
+.file-bar{margin-top:-4px;color:#626267;font-size:13px;min-width:0}
+.file-bar select{margin-left:auto;max-width:55%;background:#f4f4f5;color:#26262a;border:0;border-radius:8px;padding:8px;min-width:70px}
+.import-note{background:#f4f4f5;padding:10px 14px;border-radius:11px;font-size:13px}
+.breakdown{flex-wrap:wrap;font-size:13px;gap:6px 16px;color:#606064;letter-spacing:-.01em}
+.breakdown b{font-weight:600;margin-left:2px;color:#232325}
+.editor .records{flex:1 0 auto;min-height:105px;max-height:48dvh;border:1px solid var(--line);border-radius:14px;scroll-padding-block:46px 6px}
+.record{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 150px 54px 34px;gap:7px;padding:7px 11px}
+.import-rows .record{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 150px 34px}
+.record+.record{border-top:1px solid #efeff1}
+.record.labels{font-size:12px;font-weight:530;background:#f6f6f7;border-bottom:1px solid var(--line);color:#5b5b5f;position:sticky;top:0;z-index:1;min-height:39px}
+.record.labels span{padding-left:9px}
+.record label{min-width:0}
+.record label>span{display:none}
+.record input,.record select{border:1px solid transparent;border-radius:8px;background:#fff;outline:0;padding:0 8px;display:block;width:100%;height:37px;letter-spacing:-.01em}
+.record input::placeholder{color:#8b8b90}
+.record select{font-size:13px;padding-left:5px;cursor:pointer;background:#f6f6f7}
+.record input:hover,.record select:hover{border-color:#dbdbde}
+.record input:focus,.record select:focus{border-color:#88888b;box-shadow:0 0 0 3px #00000009}
+.record .room-cell{text-align:center;color:#777}
+.record .icon-btn{width:33px;height:33px;color:#68686c}
+.record .icon-btn .icon{width:16px;height:16px}
+.record.removed{background:#f7f7f7}
+.record.removed label{opacity:.55}
+.record.removed input{text-decoration:line-through}
+.record.removed .toggle-row{background:#e7e7e7;color:#222}
+.source-value{display:block;font-size:12px;color:#6b6b70;padding:4px 0 0 5px;overflow-wrap:anywhere}
+#nothing{padding:22px 15px;color:var(--muted);text-align:center}
+@media(max-width:690px){
+  .editor .dialog-body{padding-inline:16px;gap:11px}
+  .editor .dialog-title{padding-inline:16px}
+  .record.labels{display:none}
+  .record,.import-rows .record{grid-template-columns:minmax(0,1fr) minmax(0,1fr);position:relative;gap:4px 8px;padding:9px 10px 13px}
+  .record label:first-child{grid-column:1/-1;margin-right:94px}
+  .import-rows .record label:first-child{margin-right:38px}
+  .record .room-cell{position:absolute;right:53px;top:19px}
+  .record .toggle-row{position:absolute;right:7px;top:10px}
+  .record label>span{display:block;font-size:11.5px;color:#6b6b70;padding:0 3px 5px}
+  .record label:first-child span{display:none}
+  .record input,.record select{font-size:16px;height:39px;border-color:var(--line);padding-inline:6px}
+  .record label:first-child input{padding-inline:4px;font-weight:560;border-color:transparent}
+  .record label:first-child input:focus{border-color:#888}
+  .editor .records{max-height:45dvh;scroll-padding-top:8px}
+  .editor .edit-tools .search{flex:1;width:0}
+  .editor .edit-tools .btn{padding:0 12px;gap:5px}
+  .editor .dialog-foot{padding:12px 15px;gap:4px;flex-wrap:wrap}
+  .editor .dialog-foot .btn{font-size:13px;padding-inline:13px}
+  .editor .dialog-foot .hint{font-size:12px}
+  .breakdown{gap:4px 9px;font-size:12px}
+  .file-bar{font-size:12px}
+  .editor .file-bar select{font-size:14px}
+  .import-note{font-size:12px;padding:8px 11px}
+}
+@media(max-width:480px){
+  .editor .dialog-foot .hint{flex:1 1 60px;min-width:55px}
+  .editor .dialog-foot .btn.plain{padding:0 6px}
+}
+@media(max-height:565px){
+  .people-foot{display:flex;height:43px}
+  .people-foot .btn{height:32px}
+  .editor .dialog-title,.editor .dialog-foot{padding-block:8px}
+}
+</style>
+</head>
+<body>
+<!-- Lucide icons
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+  -
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<symbol id="i-MapPin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="i-CircleCheck" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-Check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-Plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-Download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-Ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+<symbol id="i-Undo2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></symbol>
+<symbol id="i-Redo2" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></symbol>
+<symbol id="i-UserRoundPlus" viewBox="0 0 24 24"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="M19 16v6"/><path d="M22 19h-6"/></symbol>
+<symbol id="i-UserRound" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+<symbol id="i-UsersRound" viewBox="0 0 24 24"><path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/></symbol>
+<symbol id="i-Search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+<symbol id="i-SlidersHorizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+<symbol id="i-LayoutGrid" viewBox="0 0 24 24"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+<symbol id="i-List" viewBox="0 0 24 24"><path d="M3 5h.01"/><path d="M3 12h.01"/><path d="M3 19h.01"/><path d="M8 5h13"/><path d="M8 12h13"/><path d="M8 19h13"/></symbol>
+<symbol id="i-ChevronDown" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-ChevronRight" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-ArrowRight" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+<symbol id="i-ArrowLeft" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+<symbol id="i-Upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+<symbol id="i-FileSpreadsheet" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
+<symbol id="i-FileText" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-Trash2" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-Pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-X" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-CircleHelp" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-GripVertical" viewBox="0 0 24 24"><circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/></symbol>
+<symbol id="i-BedDouble" viewBox="0 0 24 24"><path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/></symbol>
+<symbol id="i-BedSingle" viewBox="0 0 24 24"><path d="M3 20v-8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8"/><path d="M5 10V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/><path d="M3 18h18"/></symbol>
+<symbol id="i-Hotel" viewBox="0 0 24 24"><path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/></symbol>
+<symbol id="i-DoorOpen" viewBox="0 0 24 24"><path d="M11 20H2"/><path d="M11 4.562v16.157a1 1 0 0 0 1.242.97L19 20V5.562a2 2 0 0 0-1.515-1.94l-4-1A2 2 0 0 0 11 4.561z"/><path d="M11 4H8a2 2 0 0 0-2 2v14"/><path d="M14 12h.01"/><path d="M22 20h-3"/></symbol>
+<symbol id="i-Info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-CirclePlus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/></symbol>
+<symbol id="i-CircleMinus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol>
+<symbol id="i-Minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-RotateCcw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+<symbol id="i-ArrowUpDown" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol>
+<symbol id="i-ListFilter" viewBox="0 0 24 24"><path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/></symbol>
+<symbol id="i-ArrowRightLeft" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></symbol>
+<symbol id="i-ListPlus" viewBox="0 0 24 24"><path d="M16 5H3"/><path d="M11 12H3"/><path d="M16 19H3"/><path d="M18 9v6"/><path d="M21 12h-6"/></symbol>
+<symbol id="i-Copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+<symbol id="i-CircleAlert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+<symbol id="i-CheckCheck" viewBox="0 0 24 24"><path d="M18 6 7 17l-5-5"/><path d="m22 10-7.5 7.5L13 16"/></symbol>
+<symbol id="i-ClipboardList" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+<symbol id="i-Layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+<symbol id="i-Bath" viewBox="0 0 24 24"><path d="M10 4 8 6"/><path d="M17 19v2"/><path d="M2 12h20"/><path d="M7 19v2"/><path d="M9 5 7.621 3.621A2.121 2.121 0 0 0 4 5v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="i-House" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-KeyRound" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+<symbol id="i-Settings2" viewBox="0 0 24 24"><path d="M14 17H5"/><path d="M19 7h-9"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></symbol>
+<symbol id="i-FileUp" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></symbol>
+<symbol id="i-FolderOpen" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+<symbol id="i-PanelLeft" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+<symbol id="i-MousePointer2" viewBox="0 0 24 24"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></symbol>
+<symbol id="i-MoveRight" viewBox="0 0 24 24"><path d="M18 8L22 12L18 16"/><path d="M2 12H22"/></symbol>
+<symbol id="i-ArrowDownToLine" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></symbol>
+<symbol id="i-HardDrive" viewBox="0 0 24 24"><path d="M10 16h.01"/><path d="M2.212 11.577a2 2 0 0 0-.212.896V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5.527a2 2 0 0 0-.212-.896L18.55 5.11A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><path d="M21.946 12.013H2.054"/><path d="M6 16h.01"/></symbol>
+<symbol id="i-Save" viewBox="0 0 24 24"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"/><path d="M7 3v4a1 1 0 0 0 1 1h7"/></symbol>
+<symbol id="i-CircleX" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></symbol>
+<symbol id="i-Clock3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6h4"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 49 44" class="rings" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2.35">
+        <circle cx="16.4" cy="26.1" r="12.8"/><circle cx="32.6" cy="26.1" r="12.8"/>
+      </g>
+      <path fill="currentColor" d="M24.5.5q.8 6.1 5.8 6.7-5 .7-5.8 6.5-.9-5.8-5.8-6.5 4.9-.6 5.8-6.7"/>
+      <path d="M13 5.5l2 2.9m20.9-2.9-2 2.9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+    </svg>
+    <span>Mahima <i>&amp;</i> Jay</span>
+  </div>
+  <span class="venue"><i data-icon="MapPin"></i>Ramee Royal</span>
+  <div class="top-actions">
+    <span class="saved" id="saved" title="Your plan is saved in this browser"><i data-icon="CircleCheck"></i><span>Saved locally</span></span>
+    <div class="history">
+      <button class="icon-btn" id="undo" aria-label="Undo" title="Undo (⌘/Ctrl Z)" disabled><i data-icon="Undo2"></i></button>
+      <button class="icon-btn" id="redo" aria-label="Redo" title="Redo (⌘/Ctrl Shift Z)" disabled><i data-icon="Redo2"></i></button>
+    </div>
+    <button class="btn primary" id="export" title="Export Excel workbook" aria-label="Export Excel workbook"><i data-icon="Download"></i><span>Export</span></button>
+    <button class="icon-btn more" id="more" title="Plan options" aria-label="Plan options"><i data-icon="Ellipsis"></i></button>
+  </div>
+</header>
+<nav class="mobile-switch" aria-label="Planner sections">
+  <button data-panel="people" aria-pressed="true">Guests <span id="mobileGuests">0</span></button>
+  <button data-panel="rooms" aria-pressed="false">Rooms <span>68</span></button>
+</nav>
+<main data-page="people">
+  <aside class="people" aria-labelledby="peopleTitle">
+    <div class="people-head">
+      <div class="heading">
+        <h2 id="peopleTitle">Guests <span class="count" id="guestsCount">0</span></h2>
+        <div class="people-actions" hidden>
+          <button class="icon-btn" data-action="import" title="Import guest list" aria-label="Import guest list"><i data-icon="Upload"></i></button>
+          <button class="btn primary small" data-action="add"><i data-icon="Plus"></i>Add</button>
+        </div>
+      </div>
+      <p class="summary" id="guestsStats"></p>
+      <div id="guestTools" hidden>
+        <div class="tools">
+          <label class="search"><i data-icon="Search"></i><input type="search" id="guestQuery" placeholder="Search guests" aria-label="Search guests"></label>
+          <button class="icon-btn outline" id="guestFilter" aria-label="Filter and sort guests" title="Filter and sort guests"><i data-icon="SlidersHorizontal"></i></button>
+        </div>
+        <div class="segmented" id="guestStatus" aria-label="Guest status">
+          <button data-status="All" aria-pressed="true">All</button>
+          <button data-status="Unassigned" aria-pressed="false">Unassigned</button>
+          <button data-status="Assigned" aria-pressed="false">Assigned</button>
+        </div>
+      </div>
+    </div>
+    <div class="welcome">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170" aria-hidden="true" class="luggage">
+  <ellipse cx="108" cy="150" rx="86" ry="5.5" fill="#ededed"/>
+  <g stroke="#191919" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <!-- Pulled-up handle, frame and rollers -->
+    <g transform="rotate(7 139 135)">
+      <path d="M121 64V19q0-5 5-5h26q5 0 5 5v48" stroke-width="3.5"/>
+      <path d="M124 16h28" stroke-width="7"/>
+      <path d="M120 34h2m34 0h2" stroke-width="3"/>
+      <path d="M102 127v14a4 4 0 0 0 8 0v-12m50 0v13a4 4 0 0 0 8 0v-15" fill="#141414" stroke-width="2"/>
+      <path d="M118 56v-4q0-5 5-5h24q5 0 5 5v4" stroke-width="5"/>
+      <rect x="86" y="54" width="96" height="83" rx="13" fill="#fff" stroke-width="2.4"/>
+      <rect x="86" y="54" width="87" height="83" rx="12" fill="#1e1e1e" stroke-width="2.4"/>
+      <g stroke="#666" stroke-width="1.4"><path d="M101 66v58m11-58v58m11-58v58m11-58v58m11-58v58m11-58v58"/></g>
+      <rect x="174" y="82" width="9" height="23" rx="4.5" fill="#191919"/>
+      <path d="M163 56q7 3 7 11v57q0 9-7 11" stroke="#fff" stroke-width="1.1"/>
+      <path d="M143 46q19 16 4 26t-6-23" stroke="#fff" stroke-width="1.4"/>
+      <path d="M143 46q11 2 12 10" stroke-width="1.8"/>
+      <g transform="rotate(-21 146 70)">
+        <path d="M142 67h8l6.5 7v21h-21V74z" fill="white" stroke-width="1.6"/>
+        <circle cx="146" cy="71.5" r="1.5" fill="#111" stroke="none"/>
+        <path d="M146 88c-2-2-8-6-5.6-9q2-2.5 5.6.4 3.8-3 5.7-.4c2.3 3-3.6 7-5.7 9" fill="#171717" stroke="none"/>
+      </g>
+    </g>
+    <!-- Small travel case -->
+    <g transform="rotate(-5 78 130)" stroke-width="2.3">
+      <path d="M58 98v-9q0-5 5-5h20q5 0 5 5v9" stroke-width="4"/>
+      <path d="M36 144h8v6h-8zm69 0h8v6h-8z" fill="#191919"/>
+      <rect x="22" y="95" width="105" height="52" rx="8" fill="#e5e5e5"/>
+      <rect x="22" y="95" width="99" height="52" rx="8" fill="#fff"/>
+      <path d="M22 110h99m2 0h3" stroke-width="1.6"/>
+      <rect x="40" y="96" width="7" height="50" fill="#1d1d1d"/>
+      <rect x="96" y="96" width="7" height="50" fill="#1d1d1d"/>
+      <rect x="38" y="105" width="11" height="11" rx="2" fill="#fff" stroke-width="1.7"/>
+      <rect x="94" y="105" width="11" height="11" rx="2" fill="#fff" stroke-width="1.7"/>
+      <path d="M43.5 108v4m56-4v4" stroke-width="2.2"/>
+      <path d="M23 104q9 0 9-8m0 50q0-8-9-8m97-34q-9 0-9-8m0 50q0-8 9-8" fill="#1e1e1e"/>
+      <path d="M62 118v-3q0-2 3-2h13q3 0 3 2v3" stroke-width="3.5"/>
+      <path d="M57 135h29" stroke="#ddd" stroke-width="1.5"/>
+    </g>
+    <!-- Glints and tiny hand-drawn accent strokes -->
+    <g stroke-width="1.75">
+      <path d="M58 35q.7 12 10 13-9 1-10 13-1-12-10-13 9-1 10-13z" fill="#181818"/>
+      <path d="M92 22v11m-5.5-5.5h11M199 85v10m-5-5h10M181 36l5-8m1 14 9-4m-22-5 1-8M30 81l-6-4m13-2-3-7"/>
+    </g>
+    <g fill="#191919" stroke="none"><circle cx="83" cy="62" r="2"/><circle cx="192" cy="121" r="2.2"/><circle cx="37" cy="48" r="1.4"/></g>
+  </g>
+</svg>
+
+      <h3>Start your guest list</h3>
+      <p class="wide-copy">Add your guests, then drag their<br>names into rooms.</p>
+      <p class="touch-copy">Add your guests, then tap a name<br>to choose a room.</p>
+      <button class="btn primary" data-action="add"><i data-icon="Plus"></i>Add guests</button>
+      <button class="btn plain" data-action="import"><i data-icon="Upload"></i>Import list</button>
+    </div>
+    <div id="guestList" class="scroll" hidden></div>
+    <div class="people-foot">
+      <button class="btn outline" data-action="editor"><i data-icon="Pencil"></i>Edit guest list</button>
+      <button class="icon-btn" data-action="help" title="How it works" aria-label="How it works"><i data-icon="CircleHelp"></i></button>
+      <span class="return-hint"><i data-icon="ArrowLeft"></i>Drop here to unassign</span>
+    </div>
+  </aside>
+  <section class="rooms" aria-labelledby="roomsTitle">
+    <div class="rooms-head">
+      <div class="heading">
+        <div>
+          <h1 id="roomsTitle">Rooms <span class="count" id="roomsCount">68</span></h1>
+          <p class="summary" id="roomsStats"></p>
+        </div>
+        <div class="tools">
+          <label class="search"><i data-icon="Search"></i><input type="search" id="roomQuery" placeholder="Search rooms" aria-label="Search rooms by number, type or guest"></label>
+          <button id="roomFilter" class="btn outline"><i data-icon="SlidersHorizontal"></i>Filters<span hidden id="filterCount"></span></button>
+          <div id="views" class="segmented" aria-label="Room view">
+            <button title="Grid view" aria-label="Grid view" data-view="grid" aria-pressed="true"><i data-icon="LayoutGrid"></i></button>
+            <button title="List view" aria-label="List view" data-view="list" aria-pressed="false"><i data-icon="List"></i></button>
+          </div>
+        </div>
+      </div>
+      <div id="types" aria-label="Room category"></div>
+    </div>
+    <div class="board scroll" id="board" tabindex="0" role="region" aria-label="Room assignments">
+      <div id="cards"></div>
+    </div>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="sheetTitle"></dialog>
+<div id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+<input type="file" accept=".xlsx,.csv,.txt,.tsv" id="file" hidden>
+<script>/* MIT License
+
+Copyright (c) 2026 Arjun Barrett
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";_e.deflate=xt,_e.deflateSync=zt,_e.inflate=St,_e.inflateSync=At,_e.gzip=Tt,_e.compress=Tt,_e.gzipSync=It,_e.compressSync=It,_e.gunzip=Ft,_e.gunzipSync=qt,_e.zlib=jt,_e.zlibSync=Gt,_e.unzlib=Bt,_e.unzlibSync=Ht,_e.gzip=Tt,_e.compress=Tt,_e.decompress=Vt,_e.decompressSync=Yt,_e.strToU8=tn,_e.strFromU8=nn,_e.zip=mn,_e.zipSync=bn,_e.unzip=Sn,_e.unzipSync=An;var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t,r,n=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads"),t=e.Worker,r=e.isMarkedAsUntransferable}catch(e){}_f.default=t?function(e,o,s,a){var u=!1,i=new t(e+n,{eval:!0}).on("error",function(e){return a(e,null)}).on("message",function(e){return a(null,e)}).on("exit",function(e){e&&!u&&a(Error("exited with code "+e),null)});return i.postMessage(s),i.postMessage=function(e,n){r&&n&&(n=n.filter(function(e){return!r(e)})),t.prototype.postMessage.call(i,e,n)},i.terminate=function(){return u=!0,t.prototype.terminate.call(i)},i}:function(e,t,r,n){setImmediate(function(){return n(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var o=function(){};return{terminate:o,postMessage:o}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a){var n=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return n.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],a(s,null)}else a(null,r)},n.postMessage(s),n};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var c=a(o,0),l=c.b,p=c.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)a[v[l]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},D=function(t){return(t+7)/8|0},C=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,InvalidExtraField:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14,CommentTooLong:15};var T=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],I=function(t,n,r){var e=Error(n||T[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0,c=8*u,p=!e,v=r.i,d=p||2!=v,g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,T=r.m,U=r.n;if(!u||g&&!w)return p?new n(0):e.subarray(0,r.b||0);p&&(e=new n(3*u));var O=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}};do{if(!w){g=S(t,m,1);var F=S(t,m+1,3);if(m+=3,!F){var q=t[(V=D(m)+4)-4]|t[V-3]<<8,E=V+q;if(E>u){v&&I(0);break}d&&O(b+q),e.set(t.subarray(V,Math.min(E,V+e.length-b)),b),r.b=b+=q,r.p=m=8*E,r.f=g;continue}if(1==F)w=x,z=k,T=9,U=5;else if(2==F){var Z=S(t,m,31)+257,j=S(t,m+10,15)+4,G=Z+S(t,m+5,31)+1;m+=14;for(var $=new n(G),L=new n(19),B=0;B<j;++B)L[s[B]]=S(t,m+3*B,7);m+=3*j;var H=M(L),N=(1<<H)-1,P=y(L,H,1);for(B=0;B<G;){var V,Y=P[S(t,m,N)];if(m+=15&Y,(V=Y>>4)<16)$[B++]=V;else{var J=0,K=0;for(16==V?(K=3+S(t,m,3),m+=2,J=$[B-1]):17==V?(K=3+S(t,m,7),m+=3):18==V&&(K=11+S(t,m,127),m+=7);K--;)$[B++]=J}}var Q=$.subarray(0,Z),R=$.subarray(Z);T=M(Q),U=M(R),w=y(Q,T,1),z=y(R,U,1)}else I(1);if(m>c){v&&I(0);break}}d&&O(b+131072);for(var W=(1<<T)-1,X=(1<<U)-1,_=m;;_=m){var tt=(J=w[A(t,m)&W])>>4;if((m+=15&J)>c){v&&I(0);break}if(J||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[B=tt-257]))-1)+h[B],m+=it);var rt=z[A(t,m)&X],et=rt>>4;if(rt||I(3),m+=15&rt,R=l[et],et>3){var it=o[et];R+=A(t,m)&(1<<it)-1,m+=it}if(m>c){v&&I(0);break}d&&O(b+131072);var ot=b+nt;if(b<R){var st=f-R,at=Math.min(R,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-R]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=T,r.d=z,r.n=U)}while(!g&&(d||b<e.length));return b!=e.length&&p?C(e,0,b):e.subarray(0,b)},O=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},q=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(s<=1){var u=s&&i[0].s,h=new n(u+1);return h[u]=1,{t:h,l:1}}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],c=i[1],l=0,p=1,v=2;for(i[0]={s:-1,f:f.f+c.f,l:f,r:c};p!=s-1;)f=i[i[l].f<i[v].f?l++:v++],c=i[l!=p&&i[l].f<i[v].f?l++:v++],i[p++]={s:-1,f:f.f+c.f,l:f,r:c};var d=a[0].s;for(o=1;o<s;++o)a[o].s>d&&(d=a[o].s);var g=new r(d+1),y=E(i[p-1],g,0);if(y>e){o=0;var m=0,b=y-e,w=1<<b;for(a.sort(function(t,n){return g[n.s]-g[t.s]||t.f-n.f});o<s;++o){var x=a[o].s;if(!(g[x]>e))break;m+=w-(1<<y-g[x]),g[x]=e}for(m>>=b;m>0;){var z=a[o].s;g[z]<e?m-=1<<e-g[z]++-1:++o}for(;o>=0&&m;--o){var k=a[o].s;g[k]==e&&(--g[k],++m)}y=e}return{t:new n(g),l:y}},E=function(t,n,r){return-1==t.s?Math.max(E(t.l,n,r+1),E(t.r,n,r+1)):n[t.s]=r},Z=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},j=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},G=function(t,n,r){var e=r.length,i=D(n+2);t[i]=e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},$=function(t,n,e,a,u,h,f,c,l,p,v){O(n,v++,e),++u[256];for(var d=q(u,15),g=d.t,x=d.l,k=q(h,15),M=k.t,S=k.l,A=Z(g),D=A.c,C=A.n,T=Z(M),I=T.c,U=T.n,E=new r(19),$=0;$<D.length;++$)++E[31&D[$]];for($=0;$<I.length;++$)++E[31&I[$]];for(var L=q(E,7),B=L.t,H=L.l,N=19;N>4&&!B[s[N-1]];--N);var P,V,Y,J,K=p+5<<3,Q=j(u,m)+j(h,b)+f,R=j(u,g)+j(h,M)+f+14+3*N+j(E,B)+2*E[16]+3*E[17]+7*E[18];if(l>=0&&K<=Q&&K<=R)return G(n,v,t.subarray(l,l+p));if(O(n,v,1+(R<Q)),v+=2,R<Q){P=y(g,x,0),V=g,Y=y(M,S,0),J=M;var W=y(B,H,0);for(O(n,v,C-257),O(n,v+5,U-1),O(n,v+10,N-4),v+=14,$=0;$<N;++$)O(n,v+3*$,B[s[$]]);v+=3*N;for(var X=[D,I],_=0;_<2;++_){var tt=X[_];for($=0;$<tt.length;++$)O(n,v,W[rt=31&tt[$]]),v+=B[rt],rt>15&&(O(n,v,tt[$]>>5&127),v+=tt[$]>>12)}}else P=w,V=m,Y=z,J=b;for($=0;$<c;++$){var nt=a[$];if(nt>255){var rt;F(n,v,P[257+(rt=nt>>18&31)]),v+=V[rt+257],rt>7&&(O(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;F(n,v,Y[et]),v+=J[et],et>3&&(F(n,v,nt>>5&8191),v+=o[et])}else F(n,v,P[nt]),v+=V[nt]}return F(n,v,P[256]),v+V[256]},L=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),B=new n(0),H=function(t,s,a,u,h,c){var l=null==c.z?t.length:c.z,v=new n(u+l+5*(1+Math.ceil(l/7e3))+h),d=v.subarray(u,v.length-h),g=c.l,y=7&(c.r||0),m=c.w||0;if(s){y&&(d[0]=c.r>>3);for(var b=L[s-1],w=b>>13,x=8191&b,z=(1<<a)-1,k=c.p||new r(32768),M=c.h||new r(z+1),S=Math.ceil(a/3),A=2*S,T=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<A)&z},I=new e(25e3),U=new r(288),O=new r(32),F=0,q=0,E=c.i||0,Z=0,j=m;E+2<l;++E){var B=T(E),H=32767&E,N=M[B];if(k[H]=N,M[B]=H,m<=E){var P=l-E;if((F>7e3||Z>24576)&&(P>423||!g)){y=$(t,d,0,I,U,O,q,Z,j,E-j,y),Z=F=q=0,j=E;for(var V=0;V<286;++V)U[V]=0;for(V=0;V<30;++V)O[V]=0}var Y=2,J=0,K=x,Q=H-N&32767;if(P>2&&B==T(E-Q))for(var R=Math.min(w,P)-1,W=Math.min(32767,E),X=Math.min(258,P);Q<=W&&--K&&H!=N;){if(t[E+Y]==t[E+Y-Q]){for(var _=0;_<X&&t[E+_]==t[E+_-Q];++_);if(_>Y){if(Y=_,J=Q,_>R)break;var tt=Math.min(Q,_-2),nt=0;for(V=0;V<tt;++V){var rt=E-Q+V&32767,et=rt-k[rt]&32767;et>nt&&(nt=et,N=rt)}}}Q+=(H=N)-(N=k[H])&32767}if(J){I[Z++]=268435456|f[Y]<<18|p[J];var it=31&f[Y],ot=31&p[J];q+=i[it]+o[ot],++U[257+it],++O[ot],m=E+Y,++F}else I[Z++]=t[E],++U[t[E]]}}for(E=Math.max(E,m);E<l;++E)I[Z++]=t[E],++U[t[E]];y=$(t,d,g,I,U,O,q,Z,j,E-j,y),g||(c.r=7&y|d[y/8|0]<<3,y-=7,c.h=M,c.p=k,c.i=E)}else{var st=Math.max(l,m+g);for(E=m;E<st;E+=65535){var at=E+65535;at>=l&&(d[y/8|0]=g,at=l),y=G(d,y+1,t.subarray(E,at))}c.i=l}return C(v,0,u+D(y)+h)},N=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),P=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=N[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},V=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},Y=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return H(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var c in n+=h,a.prototype)n+=";"+u+".prototype."+c+"="+a.prototype[c];else n+=h}else r[u]=a}return n},Q=[],R=function(n,r,e,i,o){if(!Q[i]){for(var s="",a={},u=0;u<n.length;++u)s=K(n[u],s,a);Q[i]={c:s,e:a}}var h=J({},Q[i].e);return(0,t.default)(Q[i].c+";$x$="+e+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];"+r+"}",i,h,o)},W=function(){return[n,r,e,i,o,s,h,l,x,k,v,T,y,M,S,A,D,C,I,U,At,et,it]},X=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,L,B,y,O,F,q,E,Z,j,G,$,D,C,H,Y,zt,et]},_=function(){return[lt,dt,ft,P,N]},tt=function(){return[pt,vt]},nt=function(){return[gt,ft,V]},rt=function(){return[yt]},et=function(t){return postMessage(t,[t.buffer])},it=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},ot=function(t,n,r,e,i,o){var s=R(r,"onmessage=$x$",e,i,function(t,n){s.terminate(),o(t,n)});return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},st=function(t,n,r,e,i,o,s){var a=0,u=R(t,"var s;onmessage=function(e){var m=e.data;Array.isArray(m)?m[0]?(s.push(m[0],m[1]),postMessage([m[0].length])):s.flush(m[1]):(s=$x$(m)).ondata=function(d,f){postMessage([d,f],[d.buffer])}}",e,i,function(t,r){n.ondata||I(5),t?(u.terminate(),n.ondata(t,null,null)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0]),3!=a||n.queuedSize||u.terminate()):(r[1]&&(a|=2),n.ondata(t,r[0],r[1])):s(r)});u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,null),n.queuedSize+=t.length,r&&(a|=1),u.postMessage([t,r],"[object ArrayBuffer]"==Object.prototype.toString.call(t.buffer)?[t.buffer]:[])},n.terminate=function(){u.terminate()},o&&(n.flush=function(t){u.postMessage([0,t])})},at=function(t,n){return t[n]|t[n+1]<<8},ut=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ht=function(t,n){return ut(t,n)+4294967296*ut(t,n+4)},ft=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},ct=function(t,n,r){for(;r;++n)r-=t[n]=r%256,r/=256},lt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ft(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},pt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},vt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},dt=function(t){return 10+(t.filename?t.filename.length+1:0)},gt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=V();i.p(n.dictionary),ft(t,2,i.d())}},yt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function mt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var bt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,z:0},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e),this.s.z=this.s.w=e.length}}return t.prototype.p=function(t,n){this.ondata(Y(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2),r&&(this.s=this.o={l:1},this.b=B)},t.prototype.flush=function(t){if(this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2,t){var r=new n(6);r[0]=this.s.r>>3;var e=G(r,1+(7&this.s.r),B);this.s.r=0,this.ondata(r.subarray(0,e>>3),!1)}},t}();_e.Deflate=bt;var wt=function(){return function(t,n){st([X,function(){return[bt]}],this,mt.call(this,t,n),function(t){return new bt(t)},6,1)}}();function xt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X],function(t){return et(zt(t.data[0],t.data[1]))},0,r)}function zt(t,n){return Y(t,n||{},0,0)}_e.AsyncDeflate=wt;var kt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var r=this.s.b,e=U(this.p,this.s,this.o);if(this.ondata(C(e,r,this.s.b),this.d),this.o=new n(e.buffer,e.byteOffset),this.s.b>262144){var i=this.o.subarray(this.s.b-32768,this.s.b);this.o.length>1048575&&(this.o=new n(524288)),this.o.set(i),this.s.b=32768}this.p=C(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=kt;var Mt=function(){return function(t,n){st([W,function(){return[kt]}],this,mt.call(this,t,n),function(t){return new kt(t)},7,0)}}();function St(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W],function(t){return et(At(t.data[0],it(t.data[1])))},1,r)}function At(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=Mt;var Dt=function(){function t(t,n){this.c=P(),this.l=0,this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&dt(this.o),n&&8,this.s);this.v&&(lt(r,this.o),this.v=0),n&&(ft(r,r.length-8,this.c.d()),ft(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){st([X,_,function(){return[bt,Dt]}],this,mt.call(this,t,n),function(t){return new Dt(t)},8,1)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,_,function(){return[It]}],function(t){return et(It(t.data[0],t.data[1]))},2,r)}function It(t,n){n||(n={});var r=P(),e=t.length;r.p(t);var i=Y(t,n,dt(n),8),o=i.length;return lt(i,n),ft(i,o-8,r.d()),ft(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct;var Ut=function(){function t(t,n){this.v=1,this.r=0,kt.call(this,t,n)}return t.prototype.push=function(t,r){for(;;){if(kt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?pt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}if(kt.prototype.c.call(this,0),!this.s.f||this.s.l)break;this.v=D(this.s.p)+9,this.s={i:0},this.o=new n(0),t=new n(0)}r&&kt.prototype.c.call(this,r)},t}();_e.Gunzip=Ut;var Ot=function(){return function(t,n){var r=this;st([W,tt,function(){return[kt,Ut]}],this,mt.call(this,t,n),function(t){var n=new Ut(t);return n.onmember=function(t){return postMessage(t)},n},9,0,function(t){return r.onmember&&r.onmember(t)})}}();function Ft(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,tt,function(){return[qt]}],function(t){return et(qt(t.data[0],t.data[1]))},3,r)}function qt(t,r){var e=pt(t),i=t.length-e-8,o=vt(t);return(i<0||o>1032*i)&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(o),r&&r.dictionary)}_e.AsyncGunzip=Ot;var Et=function(){function t(t,n){this.c=V(),this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(gt(r,this.o),this.v=0),n&&ft(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Zlib=Et;var Zt=function(){return function(t,n){st([X,nt,function(){return[bt,Et]}],this,mt.call(this,t,n),function(t){return new Et(t)},10,1)}}();function jt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,nt,function(){return[Gt]}],function(t){return et(Gt(t.data[0],t.data[1]))},4,r)}function Gt(t,n){n||(n={});var r=V();r.p(t);var e=Y(t,n,n.dictionary?6:2,4);return gt(e,n),ft(e,e.length-4,r.d()),e}_e.AsyncZlib=Zt;var $t=function(){function t(t,n){kt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(kt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(yt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),kt.prototype.c.call(this,n)},t}();_e.Unzlib=$t;var Lt=function(){return function(t,n){st([W,rt,function(){return[kt,$t]}],this,mt.call(this,t,n),function(t){return new $t(t)},11,0)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,rt,function(){return[Ht]}],function(t){return et(Ht(t.data[0],it(t.data[1])))},5,r)}function Ht(t,n){return U(t.subarray(yt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Lt;var Nt=function(){function t(t,n){this.o=mt.call(this,t,n)||{},this.G=Ut,this.I=kt,this.Z=$t}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length),this.p=e}else this.p=t;(this.p.length>2||r)&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Nt;var Pt=function(){function t(t,n){Nt.call(this,t,n),this.queuedSize=0,this.G=Ot,this.I=Mt,this.Z=Lt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Nt.prototype.push.call(this,t,n)},t}();function Vt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Ft(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?St(t,n,r):Bt(t,n,r)}function Yt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=Pt;var Jt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=J(i,s[1]),s=s[0]),ArrayBuffer.isView(s)?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Jt(s,a,e,i))}},Kt="undefined"!=typeof TextEncoder&&new TextEncoder,Qt="undefined"!=typeof TextDecoder&&new TextDecoder,Rt=0;try{Qt.decode(B,{stream:!0}),Rt=1}catch(t){}var Wt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:C(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},Xt=function(){function t(t){this.ondata=t,Rt?this.t=new TextDecoder:this.p=B}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Wt(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=Xt;var _t=function(){function t(t){this.ondata=t,this.p=""}return t.prototype.push=function(t,n){if(this.ondata||I(5),this.d&&I(4),(t=this.p+t)&&!n){var r=t.length-(55296==(64512&t.charCodeAt(t.length-1)));this.p=t.slice(r),t=t.slice(0,r)}this.ondata(tn(t),this.d=n||!1)},t}();function tn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Kt)return Kt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+((1023&f)<<10)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return C(s,0,a)}function nn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Qt)return Qt.decode(t);var i=Wt(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=_t;var rn=function(t){return 1==t?3:t<6?2:9==t?1:0},en=function(t,n){return n+30+at(t,n+26)+at(t,n+28)},on=function(t,n,r){return n?nn(t):r?r(t):nn(t,!0)},sn=function(t){return new Date(1980+(t>>25),(t>>21&15)-1,t>>16&31,t>>11&31,t>>5&63,(31&t)<<1)},an=function(t,n,r){var e=at(t,n+28),i=at(t,n+30),o=on(t.subarray(n+46,n+46+e),2048&at(t,n+8),r),s=n+46+e,a=un(t,s,i,ut(t,n+20),ut(t,n+24),ut(t,n+42)),u=a[0],h=a[1],f=a[2];return[at(t,n+10),sn(ut(t,n+12)),u,h,o,s+i+at(t,n+32),ut(t,n+38),f]},un=function(t,n,r,e,i,o){var s=4294967295==e,a=4294967295==i,u=4294967295==o,h=n+r;if(s+a+u)for(;n+4<h;n+=4+at(t,n+2))if(1==at(t,n))return[s?ht(t,n+4+8*a):e,a?ht(t,n+4):i,u?ht(t,n+4+8*(a+s)):o,1];return[e,i,o,0]},hn=function(t){var n=0;if(t)for(var r in t)n+=t[r].length+4;return n>65535&&I(9),n},fn=function(t,n,r){return Math.max(t,n,r)>4294967295?r<0?20:28:0},cn=function(t,r,e,i,o,s,a,u){var h=i.length,f=u&&u.length,c=e.extra,l=e.size;c&&c[1]&&I(9),ft(t,r,a>=0?33639248:67324752),r+=4,a>=0&&(t[r++]=20,t[r++]=e.os),t[r]=20,r+=2,t[r++]=e.flag<<1|(s<0&&8),t[r++]=o&&8,t[r++]=e.compression,t[r++]=e.compression>>8;var p=new Date(null==e.mtime?Date.now():e.mtime),v=p.getFullYear()-1980;if((v<0||v>119)&&I(10),ft(t,r,v<<25|p.getMonth()+1<<21|p.getDate()<<16|p.getHours()<<11|p.getMinutes()<<5|p.getSeconds()>>1),r+=4,s>=0){var d=fn(l,s,a);if(d){var g=new n(d-4);c=J(c||{},{1:g}),ct(g,0,l),ct(g,8,s),a>=0&&(ct(g,16,a),a=4294967295),l=s=4294967295}ft(t,r,e.crc),ft(t,r+4,s),ft(t,r+8,l)}for(var y in ft(t,r+12,h),ft(t,r+14,hn(c)),r+=16,a>=0&&(ft(t,r,f),ft(t,r+6,e.attrs),ft(t,r+10,a),r+=14),t.set(i,r),r+=h,c){var m=c[y],b=m.length;ft(t,r,+y),ft(t,r+2,b),t.set(m,r+4),r+=4+b}return f&&(t.set(u,r),r+=f),r},ln=function(t,n){return t>65535||n>4294967295?98:22},pn=function(t,n,r,e,i,o){(e>65535||o>4294967295)&&(ft(t,n,101075792),t[n+4]=44,t[n+12]=t[n+14]=45,ct(t,n+24,e),ct(t,n+32,e),ct(t,n+40,i),ct(t,n+48,o),ft(t,n+56,117853008),ct(t,n+64,n+r),t[n+72]=1,e=65535,i=o=4294967295,n+=76),ft(t,n,101010256),ft(t,n+8,e),ft(t,n+10,e),ft(t,n+12,i),ft(t,n+16,o)},vn=function(){function t(t){this.filename=t,this.c=P(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=vn;var dn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new bt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=rn(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,null)}},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=dn;var gn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new wt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=rn(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=gn;var yn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;this.ondata||I(5);try{2&this.d&&I(4+8*(1&this.d));var e=tn(t.filename),i=e.length,o=t.comment,s=o&&tn(o),a=s?s.length:0,u=i!=t.filename.length||s&&o.length!=a,h=i+hn(t.extra)+30;i>65535&&I(11),a>65535&&I(15);var f=new n(h);cn(f,0,t,e,u,-1,-1);var c=[f],l=function(){for(var t=0,n=c;t<n.length;t++)r.ondata(null,n[t],!1);c=[]},p=this.d;this.d=0;var v=this.u.length,d=J(t,{f:e,u:u,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),p){var t=r.u[v+1];t?Mn(t.r):r.d=1}p=1}}),g=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(g+=i.length,c.push(i),o){var s=Math.max(g,t.size)>4294967295,a=new n(s?24:16);ft(a,0,134695760),ft(a,4,t.crc),ct(a,8,g),ct(a,s?16:12,t.size),c.push(a),d.c=g,d.b=h+g+a.length,d.crc=t.crc,d.size=t.size,p&&d.r(),p=1}else p&&l()},this.u.push(d)}catch(t){this.ondata(t,null,null)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,null):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=0,s=this.u;o<s.length;o++)e+=46+(f=s[o]).f.length+hn(f.extra)+fn(f.size,f.c,i)+(f.o?f.o.length:0),i+=f.b;for(var a=new n(e+ln(this.u.length,i)),u=0,h=this.u;u<h.length;u++){var f;t=cn(a,t,f=h[u],f.f,f.u,f.c,r,f.o),r+=f.b}pn(a,t,i,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function mn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=Object.create(null);Jt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){Mn(function(){e(t,n)})};Mn(function(){p=e});var v=function(){for(var t=new n(u+ln(h,a)),r=a,e=u-a,i=0;i<h;++i){var o=f[i];try{t.set(o.c,cn(t,o.o,o,o.f,o.u,o.c.length,-1)),a=cn(t,a,o,o.f,o.u,o.c.length,o.o,o.m)}catch(t){return p(t,null)}}pn(t,a,0,f.length,e,r),p(null,t)};s||v();for(var d,g=function(t){var n=o[t],r=i[n],e=r[0],g=r[1],y=P(),m=e.length;y.p(e);var b,w=tn(n),x=w.length,z=g.comment,k=z&&tn(z),M=k?k.length:0,S=0==g.level?0:8,A=function(r,e){if(r)t=h,l(),p(r,null);else{var i=e.length;f[t]=J(g,{size:m,crc:y.d(),c:e,f:w,m:k,u:x!=n.length||k&&z.length!=M,o:a,compression:S});var o=30+x+b+fn(m,i,-1)+i;u+=o+46+x+b+fn(m,i,a)+M,a+=o,--s||v()}};try{b=hn(g.extra),x>65535&&I(11),M>65535&&I(15),S?m<16e4?Mn(function(){try{A(null,zt(e,g))}catch(t){A(t,null)}}):c.push(xt(e,g,A)):A(null,e)}catch(t){A(t,null)}d=t},y=0;y<h;++y)g(y),y=d;return l}function bn(t,r){r||(r={});var e=Object.create(null),i=[];Jt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],c=0==f.level?0:8,l=(S=tn(a)).length,p=f.comment,v=p&&tn(p),d=v?v.length:0,g=hn(f.extra);l>65535&&I(11),d>65535&&I(15);var y=c?zt(h,f):h,m=y.length,b=P();b.p(h),i.push(J(f,{size:h.length,crc:b.d(),c:y,f:S,m:v,u:l!=a.length||v&&p.length!=d,o:o,compression:c}));var w=30+l+g+fn(h.length,m,-1)+m;s+=w+46+l+g+fn(h.length,m,o)+d,o+=w}for(var x=new n(s+ln(i.length,o)),z=o,k=s-o,M=0;M<i.length;++M){var S;x.set((S=i[M]).c,cn(x,S.o,S,S.f,S.u,S.c.length,-1)),o=cn(x,o,S,S.f,S.u,S.c.length,S.o,S.m)}return pn(x,o,0,i.length,k,z),x}_e.Zip=yn;var wn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=wn;var xn=function(){function t(){var t=this;this.i=new kt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.UnzipInflate=xn;var zn=function(){function t(t,n){var r=this;n<32e4?this.i=new kt(function(t,n){r.ondata(null,t,n)}):(this.i=new Mt(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=C(t,0));try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.AsyncUnzipInflate=zn;var kn=function(){function t(t){this.onfile=t,this.k=[[]],this.o={0:wn},this.c=0,this.p=B}return t.prototype.push=function(t,r){var e=this;for(this.onfile||I(5),this.p||I(4);;)if(this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),!(t=t.subarray(i)).length)break}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,c=this.c,l=c&&this.d,p=function(){var t=ut(h,a);if(67324752==t){s=1,u=a,v.d=null,v.c=0;var n=at(h,a+6),r=at(h,a+8),i=2048&n,o=8&n,l=at(h,a+26),p=at(h,a+28);if(f>a+30+l+p){var d=[];v.k[1]=v.k[0],v.k[0]=d,s=2;var g,y=sn(ut(h,a+10)),m=ut(h,a+18),b=ut(h,a+22),w=on(h.subarray(a+30,a+=30+l),i,v.filenameDecoder),x=un(h,a,p,m,b,0),z=x[0],k=x[1];o&&(z=-1-x[3]),a+=p,v.c=z;var M={name:w,compression:r,mtime:y,start:function(){if(M.ondata||I(5),z){var t=e.o[r];t||M.ondata(I(14,"unknown compression type "+r,1),null,null),(g=z<0?new t(w):new t(w,z,k)).ondata=function(t,n,r){M.ondata(t,n,r)};for(var n=0,i=d;n<i.length;n++)g.push(i[n],!1);e.k[0]==d&&e.c?e.d=g:g.push(B,!0)}else M.ondata(null,B,!0)},terminate:function(){g&&g.terminate&&g.terminate()}};z>=0&&(M.size=z,M.originalSize=k),v.onfile(M)}return"break"}if(c){if(134695760==t)return u=a+=12+(-2==c&&8),s=3,v.c=0,"break";if(33639248==t)return u=a,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=B,c<0){var d=h.subarray(0,s?u-12-(-2==c&&8)-(134695760==ut(h,u-16)&&4):a);l?l.push(d,!!s):this.k[+(2==s)].push(d)}if(t=h.subarray(a),s<2){this.p=t;break}}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=kn;var Mn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function Sn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s=Object.create(null),a=function(t,n){Mn(function(){e(t,n)})};Mn(function(){a=e});for(var u=t.length,h=u-22;101010256!=ut(t,h);--h)if(h<0||u-h>65558)return a(I(13,0,1),null),o;var f=at(t,h+8),c=ut(t,h+16);if(117853008==ut(t,h-20)){var l=ht(t,h-12);101075792==ut(t,l)&&(f=ut(t,l+32),c=ht(t,l+48))}if(f)for(var p,v=f,d=r&&r.filter,g=r&&r.filenameDecoder,y=function(r){var e,h=function(t,n){t?(r=v,o(),a(t,null)):(n&&(s[e]=n),--f||a(null,s))};try{var l=an(t,c,g),y=l[0],m=l[1],b=l[2],w=l[3],x=l[4],z=l[5],k=l[6],M=en(t,l[7]);e=x,((c=z)>u||M+b>u||8==y&&w>1032*b)&&I(13),!d||d({name:e,compression:y,mtime:m,attrs:k,size:b,originalSize:w})?y?8==y?w<524288||b>.8*w?Mn(function(){try{h(null,At(t.subarray(M,M+b),{out:new n(w)}))}catch(t){h(t,null)}}):i.push(St(C(t,M,M+b),{size:w,consume:!0},h)):I(14,"unknown compression type "+y):h(null,C(t,M,M+b)):h(null,null)}catch(t){h(t,null)}p=r},m=0;m<v;++m)y(m),m=p;else a(null,s);return o}function An(t,r){for(var e=Object.create(null),i=t.length,o=i-22;101010256!=ut(t,o);--o)(o<0||i-o>65558)&&I(13);var s=at(t,o+8),a=ut(t,o+16);if(117853008==ut(t,o-20)){var u=ht(t,o-12);101075792==ut(t,u)&&(s=ut(t,u+32),a=ht(t,u+48))}if(!s)return e;for(var h=r&&r.filter,f=r&&r.filenameDecoder,c=0;c<s;++c){var l=an(t,a,f),p=l[0],v=l[1],d=l[2],g=l[3],y=l[4],m=l[5],b=l[6],w=en(t,l[7]);((a=m)>i||w+d>i||8==p&&g>1032*d)&&I(13),h&&!h({name:y,compression:p,mtime:v,attrs:b,size:d,originalSize:g})||(p?8==p?e[y]=At(t.subarray(w,w+d),{out:new n(g)}):I(14,"unknown compression type "+p):e[y]=C(t,w,w+d))}return e}return _e});
+</script>
+<script>
+"use strict";
+// Only the pink cells from the hotel inventory. Interconnected rooms also
+// appear in a note in the hotel sheet, but never count as additional rooms.
+const inventory = (() => {
+  const rooms = [];
+  function group(numbers, type, category, floor, amenity, capacity) {
+    for (const id of numbers.split(" ")) {
+      rooms.push({ id, type, category, floor, amenity, capacity });
+    }
+  }
+  group("101 102 103 104 105 106", "Executive", "Executive", "Ground floor", "Bathtub", 2);
+  group("201 202 203 204 205 206 207 208", "Executive", "Executive", "1st floor", "", 2);
+  group("301 302 303 304 305 306 307", "Executive", "Executive", "2nd floor", "", 2);
+  group("114 115 116 117 118 119 120 121 122", "Premium King", "Premium King", "1st floor", "Balcony", 3);
+  group("214 215 216 217 218 219 220 221 222 223 224 225", "Premium King", "Premium King", "2nd floor", "Balcony", 3);
+  group("1101 1102", "Cottages", "Premium Cottage", "Ground floor", "Balcony", 3);
+  group("1104 1106 1107 1108", "Cottages", "Premium Cottage", "Ground floor", "Plunge pool", 3);
+  group("1121 1122 1126", "Cottages", "Premium Cottage", "1st floor", "Balcony", 3);
+  group("1112 1114 1115 1116 1117", "Cottages", "Premium Cottage", "2nd floor", "Plunge pool", 3);
+  group("1127", "Cottages", "Deluxe Cottage", "1st floor", "", null);
+  group("126 127 128", "Deluxe", "Deluxe", "1st floor", "No balcony", null);
+  group("326 327 328 329 330 331", "Deluxe", "Deluxe", "3rd floor", "No balcony", null);
+  group("1111", "Suites", "Ramee Royal Suite", "", "", null);
+  group("2222", "Suites", "Bridal Suite", "", "", null);
+  return rooms.map(room => Object.freeze({
+    ...room, connected: ["302", "303", "304", "305"].includes(room.id)
+  }));
+})();
+
+const roomById = new Map(inventory.map(room => [room.id, room]));
+const genderOptions = ["Female", "Male", "Non-binary", "Other", ""];
+const genderLabel = value => value || "Unspecified";
+function sortedGuests(guests, mode) {
+  if (!mode) return guests.slice();
+  const surname = g => g.name.trim().split(/\s+/).at(-1);
+  const names = new Intl.Collator(undefined, {sensitivity:"base",numeric:true});
+  return guests.slice().sort((a,b) => {
+    if (mode === "Gender" && a.gender !== b.gender) return genderOptions.indexOf(a.gender) - genderOptions.indexOf(b.gender);
+    if (mode === "Surname") return names.compare(surname(a),surname(b)) || names.compare(a.name,b.name);
+    return names.compare(a.name,b.name);
+  });
+}
+const emptyPlan = () => ({ guests: [], limits: {} });
+const occupants = (plan, id) => plan.guests.filter(guest => guest.room === id);
+const limit = (plan, id) => plan.limits[id] ?? roomById.get(id).capacity ?? Infinity;
+const hasSpace = (plan, id, needed = 1) => roomById.has(id) && occupants(plan, id).length + needed <= limit(plan, id);
+
+function assign(plan, guestId, target) {
+  const guest = plan.guests.find(item => item.id === guestId);
+  if (!guest) throw new Error("Guest not found.");
+  if (guest.room === target) return false;
+  if (target !== null && !roomById.has(target)) throw new Error("That room is unavailable.");
+  if (target !== null && !hasSpace(plan, target)) throw new Error("Room " + target + " is full. Choose another room.");
+  guest.room = target;
+  return true;
+}
+
+function setLimit(plan, id, value) {
+  if (roomById.get(id)?.capacity !== null) throw new Error("This room has a hotel limit.");
+  if (value === null) { delete plan.limits[id]; return; }
+  if (!Number.isSafeInteger(value) || value < 1) throw new Error("Enter a positive whole number.");
+  if (value < occupants(plan, id).length) throw new Error("Move guests out before lowering this limit.");
+  plan.limits[id] = value;
+}
+
+function checkPlan(plan) {
+  if (!Array.isArray(plan?.guests) || !plan.limits || typeof plan.limits !== "object") throw new Error("Invalid plan.");
+  const seen = new Set();
+  const counts = new Map();
+  for (const guest of plan.guests) {
+    if (typeof guest.id !== "string" || !/^[\w-]+$/.test(guest.id) || seen.has(guest.id) ||
+        typeof guest.name !== "string" || !guest.name.trim() || typeof guest.phone !== "string" ||
+        !genderOptions.includes(guest.gender)) throw new Error("Invalid guest details.");
+    seen.add(guest.id);
+    if (guest.room === null) continue;
+    if (!roomById.has(guest.room)) throw new Error("Unknown room.");
+    counts.set(guest.room, (counts.get(guest.room) || 0) + 1);
+  }
+  for (const [id, n] of Object.entries(plan.limits)) {
+    if (roomById.get(id)?.capacity !== null || !Number.isSafeInteger(n) || n < 1) throw new Error("Invalid room limit.");
+  }
+  for (const [id, count] of counts) if (count > limit(plan, id)) throw new Error("Room " + id + " is full.");
+  return plan;
+}
+
+if (typeof module !== "undefined") module.exports = { inventory, roomById, emptyPlan, occupants, limit, hasSpace, assign, setLimit, checkPlan, sortedGuests, genderOptions };
+
+// Minimal OOXML reader and writer. Everything stays local. The import reads
+// plain cell values from one worksheet, never formulas or external data.
+function delimitedRows(text, delimiter) {
+  if (!delimiter) return text.split(/\r\n?|\n/).map(line => [line]);
+  const rows = [];
+  let row = [], value = "", quoted = false;
+  for (let i=0; i<text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i+1] === '"') { value += '"'; i++; }
+      else if (quoted || !value) quoted = !quoted;
+      else value += c;
+    } else if (c === delimiter && !quoted) {
+      row.push(value);
+      value = "";
+    } else if ((c === "\r" || c === "\n") && !quoted) {
+      rows.push([...row,value]);
+      if (c === "\r" && text[i+1] === "\n") i++;
+      row = [];
+      value = "";
+    } else value += c;
+  }
+  if (quoted) throw new Error("Check the quotation marks in the guest list.");
+  if (row.length || value) rows.push([...row,value]);
+  return rows;
+}
+
+function xlsxSheets(bytes) {
+  const message = "Unable to read this workbook. Save the guest list as .xlsx or CSV and try again.";
+  let total = 0;
+  const files = fflate.unzipSync(bytes, {filter(entry) {
+    if (!/^xl\/(workbook\.xml|_rels\/workbook\.xml\.rels|sharedStrings\.xml|worksheets\/sheet\d+\.xml)$/.test(entry.name)) return false;
+    total += entry.originalSize;
+    if (total > 30 * 1024 * 1024) throw new Error(message);
+    return true;
+  }});
+  function xml(path) {
+    if (!files[path]) throw new Error(message);
+    const raw = fflate.strFromU8(files[path]);
+    if (/<!DOCTYPE/i.test(raw)) throw new Error(message);
+    const doc = new DOMParser().parseFromString(raw,"application/xml");
+    if (doc.querySelector("parsererror")) throw new Error(message);
+    return doc;
+  }
+  const tags = (node,tag) => Array.from(node.getElementsByTagNameNS("*",tag));
+  const richText = node => tags(node, "t").map(text => text.textContent).join("");
+  const links = tags(xml("xl/_rels/workbook.xml.rels"),"Relationship");
+  const strings = files["xl/sharedStrings.xml"] ? tags(xml("xl/sharedStrings.xml"),"si").map(richText) : [];
+  function readRow(line) {
+    const cells = [];
+    for (const c of tags(line,"c")) {
+      const letters = (c.getAttribute("r") || "").match(/^[A-Z]+/)?.[0];
+      const i = letters ? [...letters].reduce((n,l) => n*26+l.charCodeAt(0)-64,0)-1 : cells.length;
+      if (i > 127) continue;
+      const type = c.getAttribute("t");
+      const value = tags(c,"v")[0]?.textContent || "";
+      cells[i] = type === "s" && value ? strings[Number(value)] : type === "inlineStr" ? richText(c) : value;
+    }
+    return cells;
+  }
+  const sheets = [];
+  for (const sheet of tags(xml("xl/workbook.xml"),"sheet")) {
+    if (["hidden","veryHidden"].includes(sheet.getAttribute("state"))) continue;
+    const id = [...sheet.attributes].find(attr => attr.localName === "id")?.value;
+    const link = links.find(rel => rel.getAttribute("Id") === id);
+    if (!link || link.getAttribute("TargetMode") === "External") continue;
+    const target = link.getAttribute("Target");
+    const path = target.startsWith("/") ? target.slice(1) : "xl/"+target;
+    if (!files[path]) continue;
+    sheets.push({name:sheet.getAttribute("name"), rows:() => tags(xml(path),"row").map(readRow)});
+  }
+  if (!sheets.length) throw new Error(message);
+  return sheets;
+}
+
+// Match complete labels so "female" never matches "male", and names or
+// titles are never used to infer someone's gender.
+const guestCell = value => String(value ?? "").replace(/[\r\n\t]+/g," ").trim();
+const guestLabel = text => guestCell(text).normalize("NFKC").toLowerCase().replace(/[\s'’./\\,|:;_()+*\[\]–—-]/g,"");
+function genderCode(text) {
+  const label = guestLabel(text);
+  if (["female","f","femalef","ffemale","woman","women","girl","♀"].includes(label)) return "Female";
+  if (["male","m","malem","mmale","man","men","boy","♂"].includes(label)) return "Male";
+  if (["nonbinary","nb","enby","nonbinarynb","nbnonbinary"].includes(label)) return "Non-binary";
+  if (["other","others","o"].includes(label)) return "Other";
+  if (["","unspecified","unknown","na","notavailable","notspecified","none","prefernottosay","undisclosed"].includes(label)) return "";
+  return null;
+}
+
+function guestHeader(row) {
+  // Explanations like "(Male / Female / Other)" can follow a field label.
+  const keys = Array.from(row,cell => guestLabel(guestCell(cell).replace(/\([^)]*\)|\[[^\]]*\]/g,"")));
+  const find = pattern => keys.findIndex(key => pattern.test(key));
+  if (find(/^room(number|no)?$/) >= 0 && keys.includes("capacity")) return {report:true};
+  const name = find(/^(?:guests?)?(?:fullname|name|names|nameandsurname|namewithsurname)$|^(?:guest|guests|guestlist|weddingguestlist|nameof(?:the)?guest|personname|attendeename)$/);
+  const first = find(/^(?:guest)?(?:firstname|givenname|forename)$/);
+  const middle = find(/^(?:guest)?middlename$/);
+  const last = find(/^(?:guest)?(?:lastname|familyname|surname)$/);
+  const gender = find(/^(?:guests?)?(?:(?:gender|sex)(?:options?|optional|sex|gender|mf|mfo|malefemale|malefemaleother)?|mf|fm|mfo|fmo|malefemale|femalemale)$/);
+  const phone = find(/^(?:guest)?(?:mobilephone|mobile|mob|phone|contact|cellphone|cell|whatsapp|telephone)(?:no|number)?(?:optional)?$/);
+  if (name < 0 && first < 0) return null;
+  const parts = name >= 0 && keys[name].includes("full") ? [name] : [first >= 0 ? first : name,middle,last].filter(i => i >= 0);
+  return {parts,gender,phone};
+}
+
+function inspectGuestRows(raw) {
+  const rows = raw.filter(row => row.some(cell => guestCell(cell)));
+  let fallback = null;
+  for (let i = 0; i < Math.min(rows.length,20); i++) {
+    const columns = guestHeader(rows[i]);
+    if (!columns) continue;
+    const candidate = {rows:rows.slice(i+1),columns,header:rows[i]};
+    if (columns.report || columns.gender >= 0 || columns.phone >= 0 || columns.parts.length > 1) return candidate;
+    // An introductory "Guests" title may precede the actual column headers.
+    if (!fallback || /^(guests|guestlist|weddingguestlist)$/.test(guestLabel(fallback.header[fallback.columns.parts[0]]))) fallback = candidate;
+  }
+  return fallback || {rows,columns:null};
+}
+
+function guestListFromSheets(sheets, requested) {
+  const sheetNames = sheets.map(sheet => sheet.name).filter(Boolean);
+  let selected, report;
+  for (const sheet of sheets) {
+    if (requested && sheet.name !== requested) continue;
+    const data = inspectGuestRows(sheet.rows());
+    const candidate = {...data,sheetName:sheet.name};
+    if (!requested && data.columns?.report) { report = candidate; continue; }
+    if (!requested && report && sheet.name === "Unassigned") continue;
+    if (requested || (data.columns && data.rows.length)) { selected = candidate; break; }
+    if (!selected || !selected.rows.length) selected = candidate;
+  }
+  selected ??= report;
+  if (!selected) throw new Error("Choose a worksheet from this file.");
+  const {rows,columns,sheetName,header} = selected;
+  if (columns?.report) throw new Error("This is a room report. Choose a guest list with one person per row.");
+  const warnings = [];
+  let {parts,phone,gender} = columns || {parts:[0],phone:-1,gender:-1};
+  if (!columns && rows.length) {
+    // For name-only lists, allow a leading sequence number. A bare gender
+    // column is used only when all its nonblank entries are explicit codes.
+    const start = rows.every(row => /^\d+\.?$/.test(guestCell(row[0])) && guestCell(row[1])) ? 1 : 0;
+    parts = [start];
+    for (const i of [start+1, start+2, start]) {
+      if (i === start && !rows.every(row => guestCell(row[start+1]))) continue;
+      const values = rows.map(row => guestCell(row[i])).filter(Boolean);
+      if (values.some(genderCode) && values.every(value => genderCode(value) !== null)) {
+        gender = i;
+        if (i === start) parts = [start+1];
+        break;
+      }
+    }
+    if (gender >= 0) warnings.push("No headers found. Check the detected name and gender columns.");
+  }
+  let skipped = 0, unknown = 0;
+  const guests = [];
+  for (const row of rows) {
+    if (header && header.every((value,i) => guestCell(row[i]) === guestCell(value))) continue;
+    const name = parts.map(i => guestCell(row[i])).filter(Boolean).join(" ");
+    if (!name) { skipped++; continue; }
+    const code = genderCode(row[gender]);
+    const guest = {name,phone:guestCell(row[phone]),gender:code || ""};
+    if (code === null) {
+      unknown++;
+      Object.defineProperty(guest,"rawGender",{value:guestCell(row[gender])});
+    }
+    guests.push(guest);
+  }
+  if (skipped) warnings.push(skipped === 1 ? "Skipped 1 row without a name." : "Skipped "+skipped+" rows without names.");
+  if (unknown) warnings.push(unknown === 1 ? "1 unrecognized gender was left unspecified." : unknown+" unrecognized genders were left unspecified.");
+  // Keep metadata out of saved guest records and array comparisons.
+  Object.defineProperties(guests,{
+    warnings:{value:warnings},sheetNames:{value:sheetNames},sheetName:{value:sheetName},hasGender:{value:gender >= 0}
+  });
+  return guests;
+}
+
+async function readGuestList(file, sheetName = "") {
+  if (file.size > 10*1024*1024) throw new Error("Please use a guest list under 10 MB.");
+  const ext = file.name.toLowerCase().split(".").pop();
+  let sheets;
+  if (ext === "xlsx") {
+    try { sheets = xlsxSheets(new Uint8Array(await file.arrayBuffer())); }
+    catch { throw new Error("Could not read this Excel file. Save it as .xlsx or CSV and try again."); }
+  } else if (["txt","csv","tsv"].includes(ext)) {
+    const text = (await file.text()).replace(/^\uFEFF/,"");
+    const lead = text.split(/\r\n?|\n/,20);
+    const delimiter = ext === "tsv" || lead.some(line => line.includes("\t")) ? "\t" : ext === "txt" ? null : lead.some(line => line.includes(";") && !line.includes(",")) ? ";" : ",";
+    sheets = [{name:"", rows:() => delimitedRows(text,delimiter)}];
+  } else throw new Error("Choose an .xlsx, CSV, TSV or text file.");
+  return guestListFromSheets(sheets,sheetName);
+}
+if (typeof module !== "undefined") module.exports = {readGuestList,guestListFromSheets};
+
+function buildWorkbook(plan) {
+  const roomRows = [["Room","Category","Floor","Features","Guest names","Headcount","Capacity","Places left"]];
+  for (const r of inventory) {
+    const guests = occupants(plan,r.id);
+    const cap = limit(plan,r.id);
+    roomRows.push([Number(r.id), r.category, r.floor, [r.amenity,r.connected ? "Interconnected" : ""].filter(Boolean).join(", "),
+      guests.map(g => g.name).join("\n"), guests.length, cap === Infinity ? "No limit" : cap, cap === Infinity ? "No limit" : cap-guests.length]);
+  }
+  const unassigned = [["Name","Mobile","Gender"], ...plan.guests.filter(g => !g.room).map(g => [g.name,g.phone,g.gender])];
+  const sheets = [
+    { title:"Rooms", rows:roomRows, widths:[11,24,18,26,42,16,14,16] },
+    { title:"Unassigned", rows:unassigned, widths:[42,24,18] }
+  ];
+  const ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+  const pkg = "http://schemas.openxmlformats.org/package/2006/relationships";
+  const docs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const mime = "application/vnd.openxmlformats-officedocument.spreadsheetml.";
+  const files = {};
+  const put = (path, xml) => { files[path] = fflate.strToU8('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+xml); };
+  const rel = (id,type,target) => `<Relationship Id="rId${id}" Type="${docs}/${type}" Target="${target}"/>`;
+  put("[Content_Types].xml", `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+    <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>
+    <Override PartName="/xl/workbook.xml" ContentType="${mime}sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${mime}styles+xml"/>
+    ${sheets.map((_,i) => `<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="${mime}worksheet+xml"/>`).join("")}</Types>`);
+  put("_rels/.rels", `<Relationships xmlns="${pkg}">${rel(1,"officeDocument","xl/workbook.xml")}</Relationships>`);
+  put("xl/_rels/workbook.xml.rels", `<Relationships xmlns="${pkg}">${sheets.map((_,i) => rel(i+1,"worksheet","worksheets/sheet"+(i+1)+".xml")).join("")}${rel(3,"styles","styles.xml")}</Relationships>`);
+  put("xl/workbook.xml", `<workbook xmlns="${ns}" xmlns:r="${docs}"><sheets>${sheets.map((s,i) => `<sheet name="${s.title}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`);
+  const format = (font,fill) => `<xf numFmtId="0" fontId="${font}" fillId="${fill}" borderId="0" xfId="0" applyFill="1" applyFont="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>`;
+  put("xl/styles.xml", `<styleSheet xmlns="${ns}">
+    <fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>
+    <fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF191919"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F4F5"/></patternFill></fill></fills>
+    <borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+    <cellXfs count="3">${format(0,0)}${format(1,2)}${format(0,3)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
+  sheets.forEach(({rows,widths},i) => {
+    const letter = n => String.fromCharCode(n+65);
+    const cells = rows.map((row,y) => {
+      const lines = Math.max(...row.map(value => String(value).split("\n").length));
+      const height = y ? Math.min(409,Math.max(24,lines*16+7)) : 30;
+      return `<row r="${y+1}" ht="${height}" customHeight="1">${row.map((v,x) => {
+        const attr = `r="${letter(x)}${y+1}" s="${!y ? 1 : y%2 ? 0 : 2}"`;
+        if (typeof v === "number") return `<c ${attr}><v>${v}</v></c>`;
+        const safe = esc(v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,""));
+        return `<c ${attr} t="inlineStr"><is><t xml:space="preserve">${safe}</t></is></c>`;
+      }).join("")}</row>`;
+    }).join("");
+    put("xl/worksheets/sheet"+(i+1)+".xml", `<worksheet xmlns="${ns}">
+      <sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+      <cols>${widths.map((w,j) => `<col min="${j+1}" max="${j+1}" width="${w}" customWidth="1"/>`).join("")}</cols>
+      <sheetData>${cells}</sheetData><autoFilter ref="A1:${letter(widths.length-1)}${rows.length}"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`);
+  });
+  return new Blob([fflate.zipSync(files)], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+
+// Both manual editing and import review use a draft. Save it once, so
+// cancelling is harmless and one Undo restores the whole previous plan.
+function guestEditor(file = null, entries = null) {
+  const importing = Boolean(file);
+  const grouped = importing && (entries.hasGender || entries.some(g => g.gender));
+  const source = importing ? entries : plan.guests;
+  const rows = source.map(g => ({
+    id: g.id || uid(), name: g.name, phone: g.phone, gender: g.gender,
+    room: g.room || null, raw: g.rawGender || "", removed: false, fresh: false
+  }));
+  const original = new Map(rows.map(g => [g.id, g]));
+  let dirty = false;
+  const createRow = () => ({id:uid(), name:"", phone:"", gender:"", raw:"", room:null, removed:false, fresh:true});
+  if (!rows.length && !importing) rows.push(createRow());
+
+  function record(g) {
+    const label = esc(g.name || "new guest");
+    const values = ["", ...genderOptions.filter(Boolean)];
+    return `<div class="record" data-record="${g.id}">
+      <label><span>Name</span><input data-field="name" type="text" aria-label="Name for ${label}" value="${esc(g.name)}" placeholder="Full name" autocomplete="off"></label>
+      <label><span>Mobile</span><input data-field="phone" type="tel" aria-label="Mobile for ${label}" value="${esc(g.phone)}" placeholder="Optional" autocomplete="off"></label>
+      <label><span>Gender</span>
+        <select data-field="gender" aria-label="Gender for ${label}">
+          ${values.map(value => `<option value="${value}"${g.gender === value ? " selected" : ""}>${genderLabel(value)}</option>`).join("")}
+        </select>
+        ${g.raw ? `<small class="source-value" title="${esc(g.raw)}">File value “${esc(g.raw)}”</small>` : ""}
+      </label>
+      ${importing ? "" : `<div class="room-cell">${g.room ? `<span class="marker">${g.room}</span>` : "—"}</div>`}
+      <button type="button" class="icon-btn toggle-row" aria-label="Remove ${label}" title="Remove row">${icon("Trash2")}</button>
+    </div>`;
+  }
+
+  const warnings = importing ? (entries.warnings || []).map(s => `<p>${esc(s)}</p>`).join("") : "";
+  const fileInfo = !importing ? "" : `<div class="file-bar">
+    ${icon("FileSpreadsheet")}<span class="truncate">${esc(file.name)}</span>
+    ${entries.sheetNames?.length > 1
+      ? `<select id="worksheet" aria-label="Worksheet">${entries.sheetNames.map(name =>
+          `<option value="${esc(name)}" ${name === entries.sheetName ? "selected" : ""}>${esc(name)}</option>`).join("")}</select>`
+      : `<span class="tail">${esc(entries.sheetName)}</span>`}
+  </div>`;
+  const title = importing ? "Review guests" : "Edit guest list";
+  const order = grouped ? "Gender" : importing ? "" : sort;
+  show(title, `${fileInfo}
+    ${warnings ? `<div class="import-note">${warnings}</div>` : ""}
+    <div class="edit-tools">
+      <label class="search">${icon("Search")}<input id="editQuery" type="search" aria-label="Search guest list" placeholder="Search guests"></label>
+      <button class="btn outline" type="button" id="newRow">${icon("Plus")}Add row</button>
+    </div>
+    <div class="breakdown" id="breakdown"></div>
+    <div class="records scroll${importing ? " import-rows" : ""}">
+      <div class="record labels" aria-hidden="true"><span>Full name</span><span>Mobile number</span><span>Gender</span>${importing ? "" : "<span>Room</span>"}</div>
+      <div id="editRows">${sortedGuests(rows,order).map(record).join("")}</div>
+      <p id="nothing" hidden>No matching guests</p>
+    </div>`, importing ? "Import" : "Save changes", commit,
+    `<span class="hint push" id="draftSummary" aria-live="polite"></span>`);
+  sheet.classList.add("editor");
+  const body = $("#editRows");
+  const search = $("#editQuery");
+  const byId = new Map(rows.map(row => [row.id,row]));
+  const label = $("#draftSummary");
+  const submit = $("#submit");
+  const chooser = $("#worksheet");
+
+  function refresh() {
+    const active = rows.filter(g => !g.removed && g.name.trim());
+    const deleted = rows.filter(g => g.removed && !g.fresh).length;
+    label.textContent = importing ? "Adds unassigned guests" : deleted ? `${deleted} to remove` : plural(active.length,"guest");
+    $("#breakdown").innerHTML = genderOptions.map(value => {
+      const n = active.filter(g => g.gender === value).length;
+      return n ? `<span>${genderLabel(value)} <b>${n}</b></span>` : "";
+    }).join("");
+    $("#breakdown").hidden = !active.length;
+    if (importing) submit.textContent = "Import " + active.length;
+    submit.disabled = importing ? !active.length : !dirty;
+  }
+  function filter() {
+    const query = lower(search.value);
+    let found = false;
+    for (const item of body.children) {
+      const g = byId.get(item.dataset.record);
+      item.hidden = !matchesGuest(g,query);
+      if (!item.hidden) found = true;
+    }
+    $("#nothing").hidden = found;
+    $("#nothing").textContent = query ? "No matching guests" : "No guests found on this sheet.";
+  }
+  function changed() {
+    dirty = true;
+    $("#error").hidden = true;
+    refresh();
+  }
+  function append() {
+    search.value = "";
+    const row = createRow();
+    rows.push(row);
+    byId.set(row.id,row);
+    body.insertAdjacentHTML("beforeend",record(row));
+    filter();
+    const input = $("input",body.lastElementChild);
+    input.focus();
+    input.scrollIntoView({block:"nearest"});
+  }
+  function commit() {
+    const updated = [];
+    for (const row of rows) {
+      if (row.removed) continue;
+      const {id,room,gender} = row;
+      const name = row.name.trim(), phone = row.phone.trim();
+      if (!name) {
+        if (row.fresh && !phone && !gender) continue;
+        search.value = "";
+        filter();
+        const input = $(`[data-record="${id}"] [data-field=name]`,body);
+        input.focus();
+        input.scrollIntoView({block:"center"});
+        problem("Enter a name or remove the empty row.");
+        return;
+      }
+      updated.push({id,name,phone,gender,room});
+    }
+    if (importing) {
+      addEntries(updated, null, grouped || updated.some(g => g.gender));
+    } else {
+      const added = updated.some(g => !original.has(g.id));
+      if (change(next => { next.guests = updated; }, "Guest list saved") && added) {
+        clearGuestFilters();
+        if (!sort) roster.scrollTop = roster.scrollHeight;
+      }
+    }
+  }
+
+  search.oninput = filter;
+  $("#newRow").onclick = append;
+  body.oninput = event => {
+    const field = event.target.dataset.field;
+    if (!field) return;
+    const item = event.target.closest("[data-record]");
+    const row = byId.get(item.dataset.record);
+    row[field] = event.target.value;
+    if (field === "gender") $(".source-value",item)?.remove();
+    changed();
+  };
+  body.onclick = event => {
+    const toggle = event.target.closest(".toggle-row");
+    if (!toggle) return;
+    const item = toggle.closest("[data-record]");
+    const row = byId.get(item.dataset.record);
+    row.removed = !row.removed;
+    item.classList.toggle("removed",row.removed);
+    for (const field of $$("[data-field]",item)) field.disabled = row.removed;
+    const action = row.removed ? "Restore" : "Remove";
+    toggle.innerHTML = icon(row.removed ? "Undo2" : "Trash2");
+    toggle.title = action + " row";
+    toggle.setAttribute("aria-label", action + " " + (row.name || "new guest"));
+    changed();
+  };
+  $("#dialogForm").onkeydown = e => {
+    if (e.key !== "Enter" || e.isComposing || !e.target.matches("input")) return;
+    e.preventDefault();
+    if (e.metaKey || e.ctrlKey) $("#dialogForm").requestSubmit();
+    else if (e.target !== search) {
+      let next = e.target.closest("[data-record]").nextElementSibling;
+      while (next && (next.hidden || next.classList.contains("removed"))) next = next.nextElementSibling;
+      if (next) $("input",next).focus();
+      else append();
+    }
+  };
+  if (chooser) chooser.onchange = async () => {
+    if (dirty && !confirm("Discard your edits to this sheet and switch worksheets?")) {
+      chooser.value = entries.sheetName;
+      return;
+    }
+    chooser.disabled = submit.disabled = true;
+    try {
+      const next = await readGuestList(file,chooser.value);
+      if (sheet.open && chooser.isConnected) guestEditor(file,next);
+    } catch (err) {
+      if (!chooser.isConnected) return;
+      chooser.value = entries.sheetName;
+      chooser.disabled = false;
+      refresh();
+      problem(err.message);
+    }
+  };
+  filter();
+  refresh();
+  if (!source.length && !importing) $("input",body).focus();
+}
+
+const $ = (q, parent = document) => parent.querySelector(q);
+const $$ = (q, parent = document) => [...parent.querySelectorAll(q)];
+const esc = str => String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const icon = key => `<svg class="icon" aria-hidden="true"><use href="#i-${key}"/></svg>`;
+const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+const lower = str => str.trim().toLocaleLowerCase().normalize("NFKC");
+const join = parts => parts.filter(Boolean).join(" · ");
+const details = room => join([room.category, room.floor, room.amenity, room.connected ? "Interconnected" : ""]);
+const initials = name => name.trim().split(/\s+/).filter((_, i, a) => !i || i === a.length-1).map(p => Array.from(p)[0]).join("").toUpperCase();
+const uid = () => Array.from(crypto.getRandomValues(new Uint32Array(3))).join("-");
+const key = "mahima-jay.ramee-royal.plan.v1";
+const sheet = $("#sheet");
+const board = $("#board");
+const cards = $("#cards");
+const people = $(".people");
+const roster = $("#guestList");
+const historyBack = [], historyForward = [];
+let plan = emptyPlan();
+let guestStatus = "All", gender = "", sort = "", type = "All rooms", floor = "", availability = "";
+let toastTimeout, lastFocus, savedJson, canWrite = true;
+const sortOptions = ["Order added", "Gender", "Name", "Surname"];
+const sortKey = key + ".sort";
+function setSort(value) {
+  sort = value;
+  try { localStorage.setItem(sortKey, sort); } catch { /* View-only preference. */ }
+}
+
+for (const node of $$("[data-icon]")) node.outerHTML = icon(node.dataset.icon);
+$("#types").innerHTML = ["All rooms", ...new Set(inventory.map(room => room.type))]
+  .map(label => `<button data-type="${label}" aria-pressed="${label === type}">${label}</button>`).join("");
+
+function notify(message) {
+  const el = $("#notice");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimeout);
+  toastTimeout = setTimeout(() => el.classList.remove("show"), 3300);
+}
+function problem(message) {
+  if (!sheet.open) return notify(message);
+  const el = $("#error", sheet);
+  el.textContent = message;
+  el.hidden = false;
+  el.scrollIntoView({block:"nearest"});
+}
+function saveStatus(ok) {
+  const el = $("#saved");
+  el.classList.toggle("failed", !ok);
+  el.title = ok ? "Saved in this browser on this device" : "Changes are only in memory. Export a copy before closing.";
+  el.innerHTML = icon(ok ? "CircleCheck" : "CircleAlert") + `<span>${ok ? "Saved locally" : "Not saved"}</span>`;
+}
+function save() {
+  try {
+    if (!canWrite) throw new Error();
+    savedJson = JSON.stringify(plan);
+    localStorage.setItem(key, savedJson);
+    saveStatus(true);
+  } catch {
+    saveStatus(false);
+    notify("Unable to save locally. Export before closing.");
+  }
+}
+function restore() {
+  try {
+    const storedSort = localStorage.getItem(sortKey);
+    if (sortOptions.includes(storedSort)) sort = storedSort;
+    savedJson = localStorage.getItem(key);
+    if (savedJson) plan = checkPlan(JSON.parse(savedJson));
+    else save();
+  } catch {
+    canWrite = false;
+    saveStatus(false);
+    notify("Local save unavailable. Export before closing.");
+  }
+}
+function change(mutate, message) {
+  const next = structuredClone(plan);
+  try {
+    if (mutate(next) === false) return false;
+    checkPlan(next);
+  } catch (error) {
+    problem(error.message);
+    return false;
+  }
+  historyBack.push(plan);
+  if (historyBack.length > 60) historyBack.shift();
+  historyForward.length = 0;
+  plan = next;
+  save();
+  render();
+  if (sheet.open) sheet.close();
+  if (message && !$("#saved").classList.contains("failed")) notify(message);
+  return true;
+}
+function goBack(redo = false) {
+  const from = redo ? historyForward : historyBack;
+  if (!from.length) return;
+  (redo ? historyBack : historyForward).push(plan);
+  plan = from.pop();
+  save();
+  render();
+  notify(redo ? "Change redone" : "Change undone");
+}
+window.addEventListener("storage", event => {
+  if (event.key !== key || !event.newValue || event.newValue === savedJson) return;
+  try {
+    plan = checkPlan(JSON.parse(event.newValue));
+    savedJson = event.newValue;
+    historyBack.length = historyForward.length = 0;
+    if (sheet.open) sheet.close();
+    render();
+    notify("Plan updated in another tab.");
+  } catch { saveStatus(false); }
+});
+
+function render() {
+  const placed = plan.guests.filter(g => g.room);
+  const used = new Set(placed.map(g => g.room)).size;
+  const n = plan.guests.length;
+  $("#guestsCount").textContent = $("#mobileGuests").textContent = n;
+  $("#roomsCount").textContent = inventory.length;
+  $("#guestsStats").innerHTML = `${placed.length} assigned <span class="dot"></span> ${n - placed.length} unassigned`;
+  $("#roomsStats").innerHTML = `${used} occupied <span class="dot"></span> ${inventory.length-used} empty`;
+  $(".welcome").hidden = n !== 0;
+  for (const el of $$(".people-actions,#guestTools,#guestList")) el.hidden = !n;
+  $("#undo").disabled = !historyBack.length;
+  $("#redo").disabled = !historyForward.length;
+  drawGuests();
+  drawRooms();
+}
+
+function matchesGuest(guest, query) {
+  return !query || lower(join([guest.name, guest.room, guest.phone])).includes(query);
+}
+function person(g, inRoom = false) {
+  const name = esc(g.name);
+  const subtitle = !inRoom && sort !== "Gender" && g.gender;
+  const chip = g.room ? `<span class="marker">${g.room}</span>` : "";
+  const label = !g.room ? "Assign " + name : `Move ${name} from room ${g.room}`;
+  return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}">
+    <button class="person" draggable="true" data-action="choose" title="${label}" aria-label="${label}">
+      ${icon("GripVertical")}${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
+      <span class="name">${name}${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</span>${inRoom ? "" : chip}
+    </button>
+    ${inRoom
+      ? `<button class="icon-btn" data-action="remove" title="Unassign ${name}" aria-label="Unassign ${name}">${icon("X")}</button>`
+      : `<button class="icon-btn" data-action="edit" title="Edit ${name}" aria-label="Edit ${name}">${icon("Pencil")}</button>`}
+  </div>`;
+}
+function emptyResult(message, action, label) {
+  return `<div class="empty"><strong>${message}</strong>${action ? `<button data-action="${action}">${label}</button>` : ""}</div>`;
+}
+function drawGuests() {
+  const query = lower($("#guestQuery").value);
+  for (const b of $$("[data-status]")) b.setAttribute("aria-pressed", b.dataset.status === guestStatus);
+  $("#guestFilter").classList.toggle("active", Boolean(gender || sort));
+  const list = sortedGuests(plan.guests.filter(g => matchesGuest(g,query) &&
+    (guestStatus === "All" || (g.room ? "Assigned" : "Unassigned") === guestStatus) &&
+    (!gender || genderLabel(g.gender) === gender)), sort);
+  const text = query || gender ? "No matching guests" : guestStatus === "Unassigned" ? "Everyone has a room" : "No assignments yet";
+  if (!list.length) roster.innerHTML = emptyResult(text,"reset-guests","Show all guests");
+  else if (sort === "Gender") {
+    roster.innerHTML = genderOptions.map(value => {
+      const group = list.filter(g => g.gender === value);
+      return group.length ? `<section class="gender-group"><h3>${genderLabel(value)} <span>${group.length}</span></h3>${group.map(g => person(g)).join("")}</section>` : "";
+    }).join("");
+  } else roster.innerHTML = list.map(g => person(g)).join("");
+}
+function matchesRoom(r, query, guests) {
+  return !query || lower(`Room ${r.id} ${details(r)} ${r.type}`).includes(query) ||
+    guests.some(g => lower(g.name).includes(query));
+}
+function roomCard(r, guests) {
+  const max = limit(plan, r.id);
+  const left = max - guests.length;
+  const status = max === Infinity ? "No limit" : left ? plural(left, "place") + " left" : "Full";
+  const capacity = max === Infinity ? "∞" : max;
+  const roomIcon = r.type === "Cottages" ? "House" : r.type === "Suites" ? "KeyRound" : "BedDouble";
+  const subtitle = join([r.category,r.floor]);
+  return `<article class="room${guests.length ? " filled" : ""}" data-room="${r.id}" aria-label="Room ${r.id}">
+    <button class="room-head" data-action="info" title="${details(r)} · ${status}" aria-label="Room ${r.id} details, ${subtitle}, ${guests.length} guests, ${status}">
+      <span class="bed">${icon(roomIcon)}</span>
+      <span class="room-info"><strong>Room ${r.id}</strong><small>${subtitle}</small></span>
+      <span class="capacity${!left ? " full" : ""}">${icon("UsersRound")}${guests.length} / ${capacity}</span>
+    </button>
+    <div class="room-body">
+      ${guests.map(g => person(g, true)).join("")}
+      ${left > 0 ? `<button class="drop" data-action="pick" aria-label="Add guest to room ${r.id}">${icon("Plus")}${guests.length ? "Add guest" : '<span class="wide-copy">Drop guest here</span><span class="touch-copy">Add guest</span>'}</button>` : ""}
+    </div>
+  </article>`;
+}
+function drawRooms() {
+  const query = lower($("#roomQuery").value);
+  const filters = [floor, availability].filter(Boolean).length;
+  $("#roomFilter").classList.toggle("active", !!filters);
+  $("#filterCount").hidden = !filters;
+  $("#filterCount").textContent = filters;
+  for (const btn of $$("[data-type]")) btn.setAttribute("aria-pressed", btn.dataset.type === type);
+  const byRoom = new Map(inventory.map(r => [r.id, []]));
+  for (const g of plan.guests) if (g.room) byRoom.get(g.room).push(g);
+  const results = [];
+  for (const r of inventory) {
+    if (type !== "All rooms" && type !== r.type) continue;
+    if (floor && (r.floor || "Unlisted") !== floor) continue;
+    const guests = byRoom.get(r.id);
+    const max = limit(plan, r.id);
+    if ((availability === "Empty" && guests.length) || (availability === "Occupied" && !guests.length) ||
+        (availability === "Available" && guests.length >= max) || (availability === "Full" && guests.length < max) ||
+        (availability === "No limit" && max !== Infinity) || !matchesRoom(r,query,guests)) continue;
+    results.push(roomCard(r,guests));
+  }
+  cards.innerHTML = results.join("") || emptyResult("No rooms found","reset-rooms","Clear search and filters");
+}
+function clearGuestFilters() {
+  guestStatus = "All";
+  gender = $("#guestQuery").value = "";
+  roster.scrollTop = 0;
+  drawGuests();
+}
+function clearRoomFilters() {
+  type = "All rooms";
+  floor = availability = $("#roomQuery").value = "";
+  board.scrollTop = $("#types").scrollLeft = 0;
+  drawRooms();
+}
+function setPage(page) {
+  $("main").dataset.page = page;
+  for (const b of $$("[data-panel]")) b.setAttribute("aria-pressed", b.dataset.panel === page);
+}
+function move(id, target) {
+  const guest = plan.guests.find(g => g.id === id);
+  if (!guest || target === guest.room) return;
+  change(next => assign(next, id, target), target ? `${guest.name} → Room ${target}` : `${guest.name} unassigned`);
+}
+
+// Use native drag for a mouse or trackpad. The same action is available
+// from both the guest and room buttons, even without a pointing device.
+let dragId = null, over = null, scrollFrame = 0, scrollSpeed = 0;
+function hoverDrop(node) {
+  if (over === node) return;
+  if (over) over.classList.remove("over","blocked");
+  over = node;
+  if (over) {
+    over.classList.add("over");
+    if (over.dataset.room && !hasSpace(plan,over.dataset.room)) over.classList.add("blocked");
+  }
+}
+function scrollDrag() {
+  if (!scrollSpeed || !dragId) { scrollFrame = 0; return; }
+  board.scrollTop += scrollSpeed;
+  scrollFrame = requestAnimationFrame(scrollDrag);
+}
+function endDrag() {
+  dragId = null;
+  scrollSpeed = 0;
+  hoverDrop(null);
+  document.body.classList.remove("dragging","assigned");
+  for (const el of $$(".moving")) el.classList.remove("moving");
+}
+document.addEventListener("dragstart", e => {
+  const row = e.target.closest(".person")?.closest("[data-person]");
+  if (!row || sheet.open) return;
+  dragId = row.dataset.person;
+  const guest = plan.guests.find(g => g.id === dragId);
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain",guest.name);
+  document.body.classList.add("dragging");
+  if (guest.room) document.body.classList.add("assigned");
+  requestAnimationFrame(() => { if (dragId) row.classList.add("moving"); });
+});
+document.addEventListener("dragover", e => {
+  if (!dragId) return;
+  e.preventDefault();
+  const target = e.target.closest(".room,.people");
+  e.dataTransfer.dropEffect = target ? "move" : "none";
+  hoverDrop(target);
+  const rect = board.getBoundingClientRect();
+  scrollSpeed = 0;
+  if (e.clientX >= rect.left && e.clientX <= rect.right) {
+    if (e.clientY > rect.bottom-60) scrollSpeed = 9;
+    else if (e.clientY < rect.top+45) scrollSpeed = -9;
+  }
+  if (scrollSpeed && !scrollFrame) scrollFrame = requestAnimationFrame(scrollDrag);
+});
+document.addEventListener("drop", e => {
+  if (!dragId) return;
+  e.preventDefault();
+  const target = e.target.closest(".room,.people");
+  const id = dragId;
+  endDrag();
+  if (target) move(id, target.dataset.room || null);
+});
+document.addEventListener("dragend", endDrag);
+
+
+// Dialog content is generated only for the active task. Guest text always
+// enters as escaped text, including names read from a local spreadsheet.
+function show(title, body, submitText = "", submit = null, extra = "") {
+  sheet.classList.remove("editor");
+  if (!sheet.open) lastFocus = document.activeElement;
+  sheet.innerHTML = `<form id="dialogForm">
+    <div class="dialog-title"><h2 id="sheetTitle">${esc(title)}</h2>
+      <button class="icon-btn" type="button" data-action="close" aria-label="Close">${icon("X")}</button>
+    </div>
+    <div class="dialog-body">${body}<p id="error" role="alert" hidden></p></div>
+    ${submitText ? `<div class="dialog-foot">${extra}<button type="button" class="btn plain" data-action="close">Cancel</button><button id="submit" type="submit" class="btn primary">${submitText}</button></div>` : ""}
+  </form>`;
+  $("#dialogForm").onsubmit = e => {
+    e.preventDefault();
+    if (submit) submit(new FormData(e.currentTarget));
+  };
+  if (!sheet.open) sheet.showModal();
+  const initial = $("[autofocus]", sheet);
+  if (initial) initial.focus();
+}
+sheet.addEventListener("close", () => {
+  if (sheet.open) return;
+  sheet.innerHTML = "";
+  if (lastFocus?.isConnected) lastFocus.focus({preventScroll:true});
+});
+sheet.addEventListener("click", event => {
+  if (event.target === sheet) sheet.close();
+});
+const button = (action, ico, name, cls="option") =>
+  `<button type="button" class="${cls}" data-action="${action}">${icon(ico)}${name}</button>`;
+const select = (label, key, choices, current = "") => `<label class="field">${label}<select name="${key}">${choices.map((c,i) => {
+  const value = i ? c : "";
+  return `<option value="${value}"${current === value ? " selected" : ""}>${c}</option>`;
+}).join("")}</select></label>`;
+const fields = g => `<div class="pair"><label class="field">Mobile number<input type="tel" name="phone" placeholder="Optional" value="${esc(g.phone)}"></label>
+  ${select("Gender","gender",["Unspecified",...genderOptions.filter(Boolean)],g.gender)}</div>`;
+const searchBox = label => `<label class="search picker-search">${icon("Search")}<input type="search" placeholder="${label}" id="pickerQuery" aria-label="${label}" autofocus></label>`;
+const shortName = str => str.length > 42 ? str.slice(0,39)+"…" : str;
+
+function addEntries(entries, room, groupByGender = false) {
+  if (!entries.length) return problem("Add at least one name.");
+  if (room && !hasSpace(plan,room,entries.length)) {
+    return problem(`Room ${room} has ${plural(limit(plan,room)-occupants(plan,room).length,"place")} left. Add fewer names or choose another room.`);
+  }
+  const ok = change(next => {
+    for (const { name,phone,gender } of entries) {
+      next.guests.push({ id: uid(), name: name.trim(), phone:phone || "", gender:gender || "", room });
+    }
+  }, `${plural(entries.length,"guest")} added${room ? " to room "+room : ""}`);
+  if (ok) {
+    if (groupByGender) setSort("Gender");
+    clearGuestFilters();
+    if (!sort) roster.scrollTop = roster.scrollHeight;
+  }
+}
+function newGuests(room = null) {
+  show(room ? "Add to room " + room : "Add guests", `
+    <label class="field">Guest names
+      <textarea name="names" id="names" rows="5" placeholder="Type or paste one name per line" autofocus required></textarea>
+    </label>
+    <div id="moreFields" hidden>${fields({})}</div>
+    <div class="add-options">
+      <button class="subtle" type="button" id="showDetails">${icon("CirclePlus")}Add details</button>
+      <span id="numNames" class="hint" hidden></span>
+      ${room ? "" : button("import","Upload","Import list","subtle")}
+    </div>`, "Add guests", data => {
+      const lines = data.get("names").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const phone = lines.length === 1 ? data.get("phone").trim() : "";
+      const gender = lines.length === 1 ? data.get("gender") : "";
+      addEntries(lines.map(name => ({name, phone, gender})), room);
+    });
+  let showDetails = false;
+  function update() {
+    const count = $("#names").value.split(/\r?\n/).filter(line => line.trim()).length;
+    $("#showDetails").hidden = count > 1;
+    $("#moreFields").hidden = count > 1 || !showDetails;
+    $("#numNames").hidden = count < 2;
+    $("#numNames").textContent = plural(count, "name");
+    $("#submit").textContent = count ? "Add " + plural(count,"guest") : "Add guests";
+  }
+  $("#showDetails").onclick = () => {
+    showDetails = !showDetails;
+    $("#showDetails").innerHTML = showDetails ? icon("CircleMinus")+"Hide details" : icon("CirclePlus")+"Add details";
+    update();
+  };
+  $("#names").oninput = update;
+  $("#names").onkeydown = event => {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) { event.preventDefault(); $("#dialogForm").requestSubmit(); }
+  };
+}
+function editGuest(g) {
+  show("Edit guest", `<label class="field">Full name<input name="name" value="${esc(g.name)}" required autofocus></label>
+    ${fields(g)}${g.room ? `<p class="hint">Staying in room ${g.room}</p>` : ""}`, "Save", data => {
+    const name = data.get("name").trim();
+    if (!name) return problem("Enter the guest’s name.");
+    change(next => {
+      Object.assign(next.guests.find(item => item.id === g.id), { name,phone:data.get("phone").trim(),gender:data.get("gender") });
+    }, "Guest updated");
+  }, `<button type="button" id="deleteGuest" class="icon-btn push" aria-label="Delete guest" title="Delete guest">${icon("Trash2")}</button>`);
+  $("#deleteGuest").onclick = () => show("Delete guest?", `<p>Remove ${esc(g.name)} from the guest list${g.room ? " and room " + g.room : ""}?</p>`, "Delete", () => {
+    change(next => { next.guests = next.guests.filter(item => item.id !== g.id); }, "Guest deleted");
+  });
+}
+function chooseRoom(g) {
+  show(g.room ? "Move guest" : "Assign a room", `
+    <div class="who"><span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}</strong>${g.room ? `<span class="marker">Room ${g.room}</span>` : ""}</div>
+    ${searchBox("Search room number or type")}
+    ${g.room ? `<button type="button" id="free" class="subtle">${icon("CircleMinus")}Unassign from room ${g.room}</button>` : ""}
+    <div class="picker scroll" id="choices"></div>`);
+  if (g.room) $("#free").onclick = () => move(g.id, null);
+  const search = $("#pickerQuery");
+  function refresh() {
+    const rows = inventory.map(r => {
+      const guests = occupants(plan,r.id);
+      if (!matchesRoom(r,lower(search.value),guests)) return "";
+      const left = limit(plan,r.id) - guests.length;
+      const label = r.id === g.room ? "Current" : !left ? "Full" : left === Infinity ? "No limit" : left+" left";
+      return `<button type="button" class="picker-row" data-target="${r.id}" ${left && g.room !== r.id ? "" : "disabled"}>
+        <span><strong>Room ${r.id}</strong><small>${details(r)}</small></span><span class="tail">${label}</span></button>`;
+    });
+    $("#choices").innerHTML = rows.join("") || emptyResult("No rooms found");
+  }
+  $("#choices").onclick = e => {
+    const id = e.target.closest("[data-target]")?.dataset.target;
+    if (id) move(g.id,id);
+  };
+  search.oninput = refresh;
+  refresh();
+}
+function chooseGuest(r) {
+  if (!hasSpace(plan,r.id)) return problem(`Room ${r.id} is full.`);
+  if (!plan.guests.length) return newGuests(r.id);
+  show("Add to room "+r.id, `<p class="hint">${details(r)}</p>
+    ${searchBox("Search guests")}
+    <button class="subtle" type="button" id="createInRoom">${icon("Plus")}New guest</button>
+    <div class="picker scroll" id="choices"></div>`);
+  const search = $("#pickerQuery");
+  const list = sortedGuests(plan.guests.filter(g => g.room !== r.id), sort).sort((a,b) => Boolean(a.room)-Boolean(b.room));
+  function refresh() {
+    const query = lower(search.value);
+    $("#choices").innerHTML = list.filter(g => matchesGuest(g,query)).map(g =>
+      `<button class="picker-row" type="button" data-choice="${g.id}">
+        <span class="initials">${esc(initials(g.name))}</span><strong class="truncate">${esc(g.name)}${g.gender ? `<small>${esc(g.gender)}</small>` : ""}</strong>
+        <span class="tail">${g.room ? "Move from "+g.room : "Unassigned"}</span>
+      </button>`).join("") || emptyResult("No other guests found");
+  }
+  $("#createInRoom").onclick = () => newGuests(r.id);
+  $("#choices").onclick = e => {
+    const id = e.target.closest("[data-choice]")?.dataset.choice;
+    if (id) move(id,r.id);
+  };
+  search.oninput = refresh;
+  refresh();
+}
+function roomInfo(r) {
+  const n = occupants(plan,r.id).length;
+  const max = limit(plan,r.id);
+  const canEdit = r.capacity === null;
+  const capacity = max === Infinity ? "No limit" : `${max} maximum · ${max-n} left`;
+  show("Room "+r.id, `<p>${details(r)}</p>
+    <div class="who">${icon("UsersRound")}${plural(n,"guest")} · ${capacity}</div>
+    ${canEdit ? `<label class="field">Guest limit<input type="number" name="cap" min="${Math.max(1,n)}" step="1" value="${max === Infinity ? "" : max}" placeholder="No limit"></label><p class="hint">Leave blank for no limit.</p>` : ""}
+    ${n < max ? `<button type="button" id="pickFromInfo" class="subtle">${icon("UserRoundPlus")}Add guest</button>` : ""}`,
+    canEdit ? "Save" : "", data => {
+      const value = data.get("cap");
+      change(next => setLimit(next, r.id, value ? Number(value) : null),"Room limit saved");
+    });
+  if (n < max) $("#pickFromInfo").onclick = () => chooseGuest(r);
+}
+function roomFilters() {
+  show("Filter rooms", `${select("Floor","floor",["All floors","Ground floor","1st floor","2nd floor","3rd floor","Unlisted"],floor)}
+    ${select("Occupancy","status",["Any status","Available","Empty","Occupied","Full","No limit"],availability)}`, "Apply", data => {
+    floor = data.get("floor");
+    availability = data.get("status");
+    board.scrollTop = 0;
+    drawRooms();
+    sheet.close();
+  },button("reset-room-filters","RotateCcw","Reset","subtle push"));
+}
+function guestFilters() {
+  show("Guest options",`${select("Sort by","sort",sortOptions,sort)}
+    ${select("Gender","gender",["All guests",...genderOptions.map(genderLabel)],gender)}`, "Apply", data => {
+      gender = data.get("gender");
+      setSort(data.get("sort"));
+      roster.scrollTop = 0;
+      drawGuests();
+      sheet.close();
+    },button("reset-guest-filters","RotateCcw","Reset","subtle push"));
+}
+function help() {
+  show("How it works", `<div class="help">
+    <div>${icon("UserRoundPlus")}<p><strong>Add your guests</strong>Paste one name per line or import an Excel, CSV or text list. Review the names and genders before importing.</p></div>
+    <div>${icon("Pencil")}<p><strong>Edit your list</strong>Use the pencil beside a name or Edit guest list to update several people. Use the filter beside search to sort by gender or name.</p></div>
+    <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag a name onto a room, or select a guest and choose a room. Drag between rooms to move someone.</p></div>
+    <div>${icon("BedDouble")}<p><strong>Check capacity</strong>The count shows guests and maximum occupancy. The ∞ symbol means no limit. Select a room heading for details.</p></div>
+    <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Use the × beside a guest in a room or drag the name back to the guest list.</p></div>
+    <div>${icon("HardDrive")}<p><strong>Keep a copy</strong>This plan saves in this browser on this device. Export an Excel copy with all rooms and unassigned guests.</p></div>
+    </div>`);
+}
+function options() {
+  show("Room planner", `<div class="options">
+    ${button("help","CircleHelp","How it works")}
+    ${button("editor","Pencil","Edit guest list")}
+    ${button("import","Upload","Import guest list")}
+    ${button("export","Download","Export to Excel")}
+    ${button("clear","RotateCcw","Clear all rooms")}
+  </div>`);
+  $("[data-action=clear]", sheet).disabled = !plan.guests.some(g => g.room);
+}
+function clearAll() {
+  show("Clear all rooms?", "<p>Everyone will return to Unassigned. Your guest list, rooms and capacity settings will stay in place.</p>", "Clear rooms", () => {
+    change(next => { for (const g of next.guests) g.room = null; },"All rooms cleared");
+    clearGuestFilters();
+    clearRoomFilters();
+  });
+}
+
+
+function importGuests() {
+  show("Import guest list", `<p>Choose an Excel (.xlsx), CSV or text file. Use one row per guest.</p>
+    <button type="button" class="upload" id="browse">${icon("FileUp")}Choose file</button>
+    <p class="hint">Label your columns Name, Mobile and Gender. Mobile and gender are optional. You can check every row before importing.</p>`);
+  $("#browse").onclick = () => $("#file").click();
+}
+$("#file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  const browse = $("#browse");
+  browse.disabled = true;
+  try {
+    const guests = await readGuestList(file);
+    if (!guests.length && !guests.sheetNames?.length) throw new Error("This file has no guest names.");
+    if (browse !== $("#browse")) return;
+    guestEditor(file,guests);
+  } catch (err) {
+    if (browse === $("#browse")) {
+      browse.disabled = false;
+      problem(err.message || "Could not read this file.");
+    }
+  }
+};
+function exportFile() {
+  if (sheet.open) sheet.close();
+  try {
+    const url = URL.createObjectURL(buildWorkbook(plan));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Mahima-and-Jay-Rooms.xlsx";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url),30000);
+  } catch { notify("Could not export the workbook."); }
+}
+
+$("#roomQuery").oninput = () => { board.scrollTop = 0; drawRooms(); };
+$("#guestQuery").oninput = () => { roster.scrollTop = 0; drawGuests(); };
+$("#roomFilter").onclick = roomFilters;
+$("#guestFilter").onclick = guestFilters;
+$("#more").onclick = options;
+$("#undo").onclick = () => goBack();
+$("#redo").onclick = () => goBack(true);
+$("#export").onclick = exportFile;
+document.addEventListener("keydown", e => {
+  if (sheet.open || e.target.matches("input,select,textarea") || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "z" || k === "y") {
+    e.preventDefault();
+    goBack(k === "y" || e.shiftKey);
+  }
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.type) { type = d.type; board.scrollTop = 0; drawRooms(); }
+  if (d.status) { guestStatus = d.status; roster.scrollTop = 0; drawGuests(); }
+  if (d.view) {
+    for (const el of $$("[data-view]")) el.setAttribute("aria-pressed", el === b);
+    cards.classList.toggle("list",d.view === "list");
+    board.scrollTop = 0;
+  }
+  if (d.panel) setPage(d.panel);
+  if (!d.action) return;
+  const r = roomById.get(b.closest("[data-room]")?.dataset.room);
+  const guestId = b.closest("[data-person]")?.dataset.person;
+  const g = guestId && plan.guests.find(item => item.id === guestId);
+  switch (d.action) {
+    case "close": sheet.close(); break;
+    case "add": newGuests(); break;
+    case "editor": guestEditor(); break;
+    case "choose": chooseRoom(g); break;
+    case "edit": editGuest(g); break;
+    case "remove": move(g.id,null); break;
+    case "pick": chooseGuest(r); break;
+    case "info": roomInfo(r); break;
+    case "clear": clearAll(); break;
+    case "export": exportFile(); break;
+    case "import": importGuests(); break;
+    case "help": help(); break;
+    case "reset-guests": clearGuestFilters(); break;
+    case "reset-rooms": clearRoomFilters(); break;
+    case "reset-guest-filters": gender = ""; setSort(""); drawGuests(); sheet.close(); break;
+    case "reset-room-filters": floor = availability = ""; board.scrollTop = 0; drawRooms(); sheet.close(); break;
+  }
+});
+restore();
+render();
+
+</script>
+</body>
+</html>
