@@ -58,7 +58,7 @@ test("reject unlisted rooms and duplicate guests while preserving valid assignme
   assert.throws(() => checkPlan(plan));
 });
 
-test("gender groups alphabetize names without changing the source list or merging duplicates", () => {
+test("file order is the default and grouping preserves row order within each gender", () => {
   const { sortedGuests } = require("../src/plan.js");
   const plan = guestPlan(7);
   ["Male","Female","Female","","Non-binary","Other","Female"].forEach((gender,i) => {
@@ -67,10 +67,14 @@ test("gender groups alphabetize names without changing the source list or mergin
   });
   assign(plan,"2","101");
   const before = structuredClone(plan);
+  for (const mode of [undefined,"","Order added"]) {
+    assert.deepEqual(sortedGuests(plan.guests,mode),before.guests);
+  }
+  assert.deepEqual(sortedGuests(plan.guests,"Name").map(g=>g.id),["0","2","3","6","4","5","1"]);
   const grouped = sortedGuests(plan.guests,"Gender");
-  assert.deepEqual(grouped.map(g=>g.id),["2","6","1","0","4","5","3"]);
-  assert.equal(grouped[0].room,"101");
-  assert.equal(grouped[1].room,null);
+  assert.deepEqual(grouped.map(g=>g.id),["1","2","6","0","4","5","3"]);
+  assert.equal(grouped[1].room,"101");
+  assert.equal(grouped[2].room,null);
   assert.deepEqual(plan,before);
   checkPlan(plan);
 });

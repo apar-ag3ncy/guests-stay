@@ -104,19 +104,13 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,clamp(249px,18vw,313px)),1fr));gap:clamp(14px,1.2vw,23px);align-items:start}
 .room{container-type:inline-size;min-width:0;background:#fff;padding:19px;border:1px solid #e5e5e7;border-radius:18px;box-shadow:0 2px 5px #00000004,0 1px 2px #00000004;transition:box-shadow .16s,background .16s,border-color .16s;display:flex;flex-direction:column;gap:14px}
 .room-head{width:100%;align-items:center;gap:11px;white-space:normal;text-align:left;justify-content:flex-start;border-radius:8px}
-.category-mark{width:42px;height:42px;display:grid;place-items:center;position:relative;flex:none}
-.category-mark::before{content:"";position:absolute;inset:0;background:var(--tint)}
-.category-mark .icon{position:relative;width:54%;height:54%;stroke-width:1.8;color:var(--ink)}
+.category-mark{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:26%;background:var(--tint)}
+.category-mark .icon{width:54%;height:54%;stroke-width:1.8;color:var(--ink)}
 [data-category="Executive"]{--ink:#2264ae;--tint:#e2efff}
-[data-category="Executive"]::before{border-radius:26%}
 [data-category="Premium King"]{--ink:#995707;--tint:#ffedc5}
-[data-category="Premium King"]::before{border-radius:50%}
 [data-category="Cottages"]{--ink:#137257;--tint:#d9f3e6}
-[data-category="Cottages"]::before{border-radius:50% 50% 16% 16%}
 [data-category="Deluxe"]{--ink:#6c43b9;--tint:#eee6ff}
-[data-category="Deluxe"]::before{inset:9%;border-radius:22%;transform:rotate(45deg)}
 [data-category="Suites"]{--ink:#b43860;--tint:#fce2eb}
-[data-category="Suites"]::before{clip-path:polygon(50% 0,95% 23%,95% 77%,50% 100%,5% 77%,5% 23%)}
 .room-count{font-variant-numeric:tabular-nums;white-space:nowrap}
 .room-count span{font-size:1.32em;line-height:0;vertical-align:-.065em}
 .room-info{display:grid;min-width:0;gap:4px}
@@ -847,11 +841,13 @@ function setRoomDetail(plan, room, value) {
 const genderOptions = ["Female", "Male", "Non-binary", "Other", ""];
 const genderLabel = value => value || "Unspecified";
 function sortedGuests(guests, mode) {
-  if (!mode) return guests.slice();
+  if (mode === "Gender") {
+    return guests.slice().sort((a,b) => genderOptions.indexOf(a.gender) - genderOptions.indexOf(b.gender));
+  }
+  if (mode !== "Name" && mode !== "Surname") return guests.slice();
   const surname = g => g.name.trim().split(/\s+/).at(-1);
   const names = new Intl.Collator(undefined, {sensitivity:"base",numeric:true});
   return guests.slice().sort((a,b) => {
-    if (mode === "Gender" && a.gender !== b.gender) return genderOptions.indexOf(a.gender) - genderOptions.indexOf(b.gender);
     if (mode === "Surname") return names.compare(surname(a),surname(b)) || names.compare(a.name,b.name);
     return names.compare(a.name,b.name);
   });
@@ -1142,7 +1138,6 @@ function buildWorkbook(plan) {
 // cancelling is harmless and one Undo restores the whole previous plan.
 function guestEditor(file = null, entries = null) {
   const importing = Boolean(file);
-  const grouped = importing && (entries.hasGender || entries.some(g => g.gender));
   const source = importing ? entries : plan.guests;
   const rows = source.map(g => ({
     id: g.id || uid(), name: g.name, phone: g.phone, gender: g.gender,
@@ -1179,7 +1174,7 @@ function guestEditor(file = null, entries = null) {
       : `<span class="tail">${esc(entries.sheetName)}</span>`}
   </div>`;
   const title = importing ? "Review guests" : "Edit guest list";
-  const order = grouped ? "Gender" : importing ? "" : sort;
+  const displayedRows = importing ? rows : sortedGuests(rows,sort);
   show(title, `${fileInfo}
     ${warnings ? `<div class="import-note">${warnings}</div>` : ""}
     <div class="edit-tools">
@@ -1189,7 +1184,7 @@ function guestEditor(file = null, entries = null) {
     <div class="breakdown" id="breakdown"></div>
     <div class="records scroll${importing ? " import-rows" : ""}">
       <div class="record labels" aria-hidden="true"><span>Full name</span><span>Mobile number</span><span>Gender</span>${importing ? "" : "<span>Room</span>"}</div>
-      <div id="editRows">${sortedGuests(rows,order).map(record).join("")}</div>
+      <div id="editRows">${displayedRows.map(record).join("")}</div>
       <p id="nothing" hidden>No matching guests</p>
     </div>`, importing ? "Import" : "Save changes", commit,
     `<span class="hint push" id="draftSummary" aria-live="polite"></span>`);
@@ -1259,7 +1254,7 @@ function guestEditor(file = null, entries = null) {
       updated.push({id,name,phone,gender,room});
     }
     if (importing) {
-      addEntries(updated, null, grouped || updated.some(g => g.gender));
+      addEntries(updated, null, {fromFile:true});
     } else {
       const added = updated.some(g => !original.has(g.id));
       if (change(next => { next.guests = updated; }, "Guest list saved") && added) {
@@ -1654,7 +1649,9 @@ let plan = emptyPlan();
 let guestStatus = "All", gender = "", sort = "", type = "All rooms", floor = "", availability = "";
 let toastTimeout, lastFocus, savedJson, canWrite = true;
 const sortOptions = ["Order added", "Gender", "Name", "Surname"];
-const sortKey = key + ".sort";
+// Earlier imports saved an automatic Gender sort under .sort. Use the
+// existing guest array in file order until someone explicitly sorts it.
+const sortKey = key + ".manualSort";
 function setSort(value) {
   sort = value;
   try { localStorage.setItem(sortKey, sort); } catch { /* View-only preference. */ }
@@ -1965,7 +1962,7 @@ const fields = g => `<div class="pair"><label class="field">Mobile number<input 
 const searchBox = label => `<label class="search picker-search">${icon("Search")}<input type="search" placeholder="${label}" id="pickerQuery" aria-label="${label}" autofocus></label>`;
 const shortName = str => str.length > 42 ? str.slice(0,39)+"…" : str;
 
-function addEntries(entries, room, groupByGender = false) {
+function addEntries(entries, room, {fromFile = false} = {}) {
   if (!entries.length) return problem("Add at least one name.");
   const ok = change(next => {
     for (const { name,phone,gender } of entries) {
@@ -1973,9 +1970,12 @@ function addEntries(entries, room, groupByGender = false) {
     }
   }, `${plural(entries.length,"guest")} added${room ? " to room "+room : ""}`);
   if (ok) {
-    if (groupByGender) setSort("Gender");
+    if (fromFile) setSort("");
     clearGuestFilters();
-    if (!sort) roster.scrollTop = roster.scrollHeight;
+    if (fromFile) {
+      const first = roster.children[plan.guests.length - entries.length];
+      first?.scrollIntoView({block:"start"});
+    } else if (!sort) roster.scrollTop = roster.scrollHeight;
   }
 }
 function newGuests(room = null) {
@@ -2062,7 +2062,7 @@ function chooseGuest(r) {
     <button class="subtle" type="button" id="createInRoom">${icon("Plus")}New guest</button>
     <div class="picker scroll" id="choices"></div>`);
   const search = $("#pickerQuery");
-  const list = sortedGuests(plan.guests.filter(g => g.room !== r.id), sort).sort((a,b) => Boolean(a.room)-Boolean(b.room));
+  const list = sortedGuests(plan.guests.filter(g => g.room !== r.id), sort);
   function refresh() {
     const query = lower(search.value);
     $("#choices").innerHTML = list.filter(g => matchesGuest(g,query)).map(g =>
@@ -2132,7 +2132,7 @@ function clearAll() {
 function importGuests() {
   show("Import guest list", `<p>Choose an Excel (.xlsx), CSV or text file. Use one row per guest.</p>
     <button type="button" class="upload" id="browse">${icon("FileUp")}Choose file</button>
-    <p class="hint">Label your columns Name, Mobile and Gender. Mobile and gender are optional. You can check every row before importing.</p>`);
+    <p class="hint">Label your columns Name, Mobile and Gender. Mobile and gender are optional. Guests are added in file order.</p>`);
   $("#browse").onclick = () => $("#file").click();
 }
 $("#file").onchange = async event => {

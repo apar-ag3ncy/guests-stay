@@ -4,7 +4,7 @@ Open **index.html** directly in a browser. It works offline without installing a
 
 - Use **Add guests** to paste one guest per line. Open **Edit guest list** to add rows or change names, mobile numbers and genders in one place. Editing a name keeps its room assignment. **Undo** reverses the entire save.
 - **Import list** accepts .xlsx, .csv, .tsv and .txt. Use one guest per row with a Name column or separate First Name and Last Name columns. Mobile and Gender are optional. Choose one worksheet at a time, correct any entries, then select **Import**. Imports append new guests, including repeated names.
-- A Gender or Sex column groups guests by gender and sorts their names alphabetically within each group. Empty and unrecognized values remain Unspecified. The preview shows unfamiliar values so you can correct them. To change sorting or filter by gender, use the control beside **Search guests**.
+- Review and import keep the original row order, even when the sheet includes Gender or Sex. Empty and unrecognized gender values remain Unspecified. Use the control beside **Search guests** to sort or filter manually. **Order added** restores the file order. New imports return to this view automatically.
 - Drag a guest to a room, or click their name to choose a room. Use the × beside a room occupant to unassign them.
 - On phones, drag the dotted grip or hold a guest’s name until the room grid appears. Slide to a room number and release. Hold near the top or bottom to scroll. Drag an assigned guest to another room or to **Unassign**. Drop on **Cancel** to leave everything unchanged.
 - All 68 pink rooms accept unlimited guest assignments. A count of **2 / ∞** means two guests are assigned. Previously saved limits are ignored.

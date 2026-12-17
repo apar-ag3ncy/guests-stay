@@ -2,7 +2,6 @@
 // cancelling is harmless and one Undo restores the whole previous plan.
 function guestEditor(file = null, entries = null) {
   const importing = Boolean(file);
-  const grouped = importing && (entries.hasGender || entries.some(g => g.gender));
   const source = importing ? entries : plan.guests;
   const rows = source.map(g => ({
     id: g.id || uid(), name: g.name, phone: g.phone, gender: g.gender,
@@ -39,7 +38,7 @@ function guestEditor(file = null, entries = null) {
       : `<span class="tail">${esc(entries.sheetName)}</span>`}
   </div>`;
   const title = importing ? "Review guests" : "Edit guest list";
-  const order = grouped ? "Gender" : importing ? "" : sort;
+  const displayedRows = importing ? rows : sortedGuests(rows,sort);
   show(title, `${fileInfo}
     ${warnings ? `<div class="import-note">${warnings}</div>` : ""}
     <div class="edit-tools">
@@ -49,7 +48,7 @@ function guestEditor(file = null, entries = null) {
     <div class="breakdown" id="breakdown"></div>
     <div class="records scroll${importing ? " import-rows" : ""}">
       <div class="record labels" aria-hidden="true"><span>Full name</span><span>Mobile number</span><span>Gender</span>${importing ? "" : "<span>Room</span>"}</div>
-      <div id="editRows">${sortedGuests(rows,order).map(record).join("")}</div>
+      <div id="editRows">${displayedRows.map(record).join("")}</div>
       <p id="nothing" hidden>No matching guests</p>
     </div>`, importing ? "Import" : "Save changes", commit,
     `<span class="hint push" id="draftSummary" aria-live="polite"></span>`);
@@ -119,7 +118,7 @@ function guestEditor(file = null, entries = null) {
       updated.push({id,name,phone,gender,room});
     }
     if (importing) {
-      addEntries(updated, null, grouped || updated.some(g => g.gender));
+      addEntries(updated, null, {fromFile:true});
     } else {
       const added = updated.some(g => !original.has(g.id));
       if (change(next => { next.guests = updated; }, "Guest list saved") && added) {

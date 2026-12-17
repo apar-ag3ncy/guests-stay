@@ -83,11 +83,13 @@ function setRoomDetail(plan, room, value) {
 const genderOptions = ["Female", "Male", "Non-binary", "Other", ""];
 const genderLabel = value => value || "Unspecified";
 function sortedGuests(guests, mode) {
-  if (!mode) return guests.slice();
+  if (mode === "Gender") {
+    return guests.slice().sort((a,b) => genderOptions.indexOf(a.gender) - genderOptions.indexOf(b.gender));
+  }
+  if (mode !== "Name" && mode !== "Surname") return guests.slice();
   const surname = g => g.name.trim().split(/\s+/).at(-1);
   const names = new Intl.Collator(undefined, {sensitivity:"base",numeric:true});
   return guests.slice().sort((a,b) => {
-    if (mode === "Gender" && a.gender !== b.gender) return genderOptions.indexOf(a.gender) - genderOptions.indexOf(b.gender);
     if (mode === "Surname") return names.compare(surname(a),surname(b)) || names.compare(a.name,b.name);
     return names.compare(a.name,b.name);
   });

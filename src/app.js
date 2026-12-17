@@ -34,7 +34,9 @@ let plan = emptyPlan();
 let guestStatus = "All", gender = "", sort = "", type = "All rooms", floor = "", availability = "";
 let toastTimeout, lastFocus, savedJson, canWrite = true;
 const sortOptions = ["Order added", "Gender", "Name", "Surname"];
-const sortKey = key + ".sort";
+// Earlier imports saved an automatic Gender sort under .sort. Use the
+// existing guest array in file order until someone explicitly sorts it.
+const sortKey = key + ".manualSort";
 function setSort(value) {
   sort = value;
   try { localStorage.setItem(sortKey, sort); } catch { /* View-only preference. */ }
@@ -345,7 +347,7 @@ const fields = g => `<div class="pair"><label class="field">Mobile number<input 
 const searchBox = label => `<label class="search picker-search">${icon("Search")}<input type="search" placeholder="${label}" id="pickerQuery" aria-label="${label}" autofocus></label>`;
 const shortName = str => str.length > 42 ? str.slice(0,39)+"…" : str;
 
-function addEntries(entries, room, groupByGender = false) {
+function addEntries(entries, room, {fromFile = false} = {}) {
   if (!entries.length) return problem("Add at least one name.");
   const ok = change(next => {
     for (const { name,phone,gender } of entries) {
@@ -353,9 +355,12 @@ function addEntries(entries, room, groupByGender = false) {
     }
   }, `${plural(entries.length,"guest")} added${room ? " to room "+room : ""}`);
   if (ok) {
-    if (groupByGender) setSort("Gender");
+    if (fromFile) setSort("");
     clearGuestFilters();
-    if (!sort) roster.scrollTop = roster.scrollHeight;
+    if (fromFile) {
+      const first = roster.children[plan.guests.length - entries.length];
+      first?.scrollIntoView({block:"start"});
+    } else if (!sort) roster.scrollTop = roster.scrollHeight;
   }
 }
 function newGuests(room = null) {
@@ -442,7 +447,7 @@ function chooseGuest(r) {
     <button class="subtle" type="button" id="createInRoom">${icon("Plus")}New guest</button>
     <div class="picker scroll" id="choices"></div>`);
   const search = $("#pickerQuery");
-  const list = sortedGuests(plan.guests.filter(g => g.room !== r.id), sort).sort((a,b) => Boolean(a.room)-Boolean(b.room));
+  const list = sortedGuests(plan.guests.filter(g => g.room !== r.id), sort);
   function refresh() {
     const query = lower(search.value);
     $("#choices").innerHTML = list.filter(g => matchesGuest(g,query)).map(g =>
@@ -512,7 +517,7 @@ function clearAll() {
 function importGuests() {
   show("Import guest list", `<p>Choose an Excel (.xlsx), CSV or text file. Use one row per guest.</p>
     <button type="button" class="upload" id="browse">${icon("FileUp")}Choose file</button>
-    <p class="hint">Label your columns Name, Mobile and Gender. Mobile and gender are optional. You can check every row before importing.</p>`);
+    <p class="hint">Label your columns Name, Mobile and Gender. Mobile and gender are optional. Guests are added in file order.</p>`);
   $("#browse").onclick = () => $("#file").click();
 }
 $("#file").onchange = async event => {
