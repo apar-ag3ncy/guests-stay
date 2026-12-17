@@ -56,7 +56,7 @@ function hotelOverview(r, selection) {
       <div class="room-highlights"><p>${info.highlights}</p>${comparison}</div>
       <details class="amenities"><summary>Amenities &amp; hotel occupancy</summary>
         <p>${info.amenities}</p>
-        <p>Hotel listing · ${spec.hotelGuests}. The planner uses the wedding allocation below.</p>
+        <p>Hotel listing · ${spec.hotelGuests}. The planner has no guest limit.</p>
       </details>`;
   }
   const choices = typesFor(r);
@@ -76,11 +76,8 @@ function hotelOverview(r, selection) {
 
 function roomInfo(r) {
   const n = occupants(plan,r.id).length;
-  const max = limit(plan,r.id);
-  const canEdit = r.capacity === null;
   const choices = typesFor(r);
   const current = plan.roomDetails?.[r.id] ?? null;
-  const capacity = max === Infinity ? "No limit" : `${max} maximum · ${max - n} left`;
   let controls = "";
   if (choices.length > 1) {
     controls = `<label class="field">Confirmed room type
@@ -90,20 +87,16 @@ function roomInfo(r) {
   } else if (!choices.length) {
     controls = `<label class="field">Room size (sq ft)<input name="area" type="number" min="1" step="1" value="${current ?? ""}" placeholder="Unlisted"></label>`;
   }
-  if (canEdit) {
-    controls += `<label class="field">Guest limit<input type="number" name="cap" min="${Math.max(1,n)}" step="1" value="${max === Infinity ? "" : max}" placeholder="No limit"></label>`;
-  }
   show(roomName(r), `<div id="hotelOverview">${hotelOverview(r,current)}</div>
     <div class="allocation">
       <div>${icon("UsersRound")}<strong>Wedding allocation</strong></div>
-      <p>${n} assigned · ${capacity}</p>
-      ${n < max ? `<button type="button" id="pickFromInfo" class="btn outline small">${icon("Plus")}Add guest</button>` : ""}
+      <p>${n} assigned · No limit</p>
+      <button type="button" id="pickFromInfo" class="btn outline small">${icon("Plus")}Add guest</button>
     </div>
     ${controls ? `<div class="room-settings">${controls}</div>` : ""}
     <a class="hotel-link" href="${hotelPage}" target="_blank" rel="noopener noreferrer">Ramee Royal Resort &amp; Spa, Udaipur ${icon("ArrowRight")}</a>`,
     controls ? "Save" : "", data => {
       change(next => {
-        if (canEdit) setLimit(next, r.id, data.get("cap") ? Number(data.get("cap")) : null);
         if (choices.length > 1) setRoomDetail(next,r,data.get("variant") || null);
         if (!choices.length) setRoomDetail(next,r,data.get("area") ? Number(data.get("area")) : null);
       }, "Room details saved");
@@ -112,15 +105,13 @@ function roomInfo(r) {
   if (variant) variant.onchange = () => {
     $("#hotelOverview").innerHTML = hotelOverview(r,variant.value || null);
   };
-  if (n < max) {
-    const pick = $("#pickFromInfo");
-    pick.onclick = () => chooseGuest(r);
-    if (controls) {
-      const form = $("#dialogForm");
-      const initial = new URLSearchParams(new FormData(form)).toString();
-      form.addEventListener("input", () => {
-        pick.hidden = new URLSearchParams(new FormData(form)).toString() !== initial;
-      });
-    }
+  const pick = $("#pickFromInfo");
+  pick.onclick = () => chooseGuest(r);
+  if (controls) {
+    const form = $("#dialogForm");
+    const initial = new URLSearchParams(new FormData(form)).toString();
+    form.addEventListener("input", () => {
+      pick.hidden = new URLSearchParams(new FormData(form)).toString() !== initial;
+    });
   }
 }

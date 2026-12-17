@@ -114,7 +114,6 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 .capacity{margin-left:auto;display:inline-flex;align-items:center;font-weight:500;gap:5px;font-size:13px;white-space:nowrap;color:#505055;letter-spacing:0;font-variant-numeric:tabular-nums}
 .touch-copy{display:none}
 .capacity .icon{width:16px;height:16px}
-.capacity.full{color:#151515;font-weight:600}
 .room-body{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:80px}
 .drop{flex:1;min-height:34px;width:100%;border:1px dashed #ceced2;color:#78787e;background:#fcfcfc;border-radius:11px;font-size:13px;letter-spacing:-.008em;font-weight:450;gap:7px}
 .drop .icon{width:16px;height:16px}
@@ -174,7 +173,6 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 .dragging .room,.dragging .people{transition:none}
 .room.over{border-color:#191919;box-shadow:0 0 0 1px #191919,0 8px 28px #0001}
 .room.over .drop{border-color:#181818;background:#f2f2f3;color:#151515}
-.room.over.blocked{box-shadow:0 0 0 1px #777;background:#eee;border-color:#777}
 .dragging.assigned .return-hint{display:flex}
 .dragging.assigned .people-foot button{display:none}
 .dragging.assigned .people-foot{justify-content:center;border:1px dashed #777;border-radius:12px;margin-bottom:12px}
@@ -431,7 +429,7 @@ dialog.editor{width:min(810px,calc(100vw - 30px))}
   .editor .dialog-title,.editor .dialog-foot{padding-block:8px}
 }
 
-/* Room facts and the wedding plan use distinct capacity labels. */
+/* Room details and guest assignments. */
 .room-choice strong{font-size:16px;letter-spacing:-.028em}
 .room-choice small{line-height:1.35}
 .room-choice small+small{margin-top:2px;font-size:12px}
@@ -740,25 +738,25 @@ SOFTWARE. */
 // appear in a note in the hotel sheet, but never count as additional rooms.
 const inventory = (() => {
   const rooms = [];
-  function group(numbers, type, category, floor, amenity, capacity) {
+  function group(numbers, type, category, floor, amenity) {
     for (const id of numbers.split(" ")) {
-      rooms.push({ id, type, category, floor, amenity, capacity });
+      rooms.push({ id, type, category, floor, amenity });
     }
   }
-  group("101 102 103 104 105 106", "Executive", "Executive", "Ground floor", "Bathtub", 2);
-  group("201 202 203 204 205 206 207 208", "Executive", "Executive", "1st floor", "", 2);
-  group("301 302 303 304 305 306 307", "Executive", "Executive", "2nd floor", "", 2);
-  group("114 115 116 117 118 119 120 121 122", "Premium King", "Premium King", "1st floor", "Balcony", 3);
-  group("214 215 216 217 218 219 220 221 222 223 224 225", "Premium King", "Premium King", "2nd floor", "Balcony", 3);
-  group("1101 1102", "Cottages", "Premium Cottage", "Ground floor", "Balcony", 3);
-  group("1104 1106 1107 1108", "Cottages", "Premium Cottage", "Ground floor", "Plunge pool", 3);
-  group("1121 1122 1126", "Cottages", "Premium Cottage", "1st floor", "Balcony", 3);
-  group("1112 1114 1115 1116 1117", "Cottages", "Premium Cottage", "2nd floor", "Plunge pool", 3);
-  group("1127", "Cottages", "Deluxe Cottage", "1st floor", "", null);
-  group("126 127 128", "Deluxe", "Deluxe", "1st floor", "No balcony", null);
-  group("326 327 328 329 330 331", "Deluxe", "Deluxe", "3rd floor", "No balcony", null);
-  group("1111", "Suites", "Ramee Royal Suite", "", "", null);
-  group("2222", "Suites", "Bridal Suite", "", "", null);
+  group("101 102 103 104 105 106", "Executive", "Executive", "Ground floor", "Bathtub");
+  group("201 202 203 204 205 206 207 208", "Executive", "Executive", "1st floor", "");
+  group("301 302 303 304 305 306 307", "Executive", "Executive", "2nd floor", "");
+  group("114 115 116 117 118 119 120 121 122", "Premium King", "Premium King", "1st floor", "Balcony");
+  group("214 215 216 217 218 219 220 221 222 223 224 225", "Premium King", "Premium King", "2nd floor", "Balcony");
+  group("1101 1102", "Cottages", "Premium Cottage", "Ground floor", "Balcony");
+  group("1104 1106 1107 1108", "Cottages", "Premium Cottage", "Ground floor", "Plunge pool");
+  group("1121 1122 1126", "Cottages", "Premium Cottage", "1st floor", "Balcony");
+  group("1112 1114 1115 1116 1117", "Cottages", "Premium Cottage", "2nd floor", "Plunge pool");
+  group("1127", "Cottages", "Deluxe Cottage", "1st floor", "");
+  group("126 127 128", "Deluxe", "Deluxe", "1st floor", "No balcony");
+  group("326 327 328 329 330 331", "Deluxe", "Deluxe", "3rd floor", "No balcony");
+  group("1111", "Suites", "Ramee Royal Suite", "", "");
+  group("2222", "Suites", "Bridal Suite", "", "");
   return rooms.map(room => Object.freeze({
     ...room, connected: ["302", "303", "304", "305"].includes(room.id)
   }));
@@ -830,33 +828,22 @@ function sortedGuests(guests, mode) {
     return names.compare(a.name,b.name);
   });
 }
+// Keep the original storage shape. Legacy limits no longer affect assignments.
 const emptyPlan = () => ({ guests: [], limits: {} });
 const occupants = (plan, id) => plan.guests.filter(guest => guest.room === id);
-const limit = (plan, id) => plan.limits[id] ?? roomById.get(id).capacity ?? Infinity;
-const hasSpace = (plan, id, needed = 1) => roomById.has(id) && occupants(plan, id).length + needed <= limit(plan, id);
 
 function assign(plan, guestId, target) {
   const guest = plan.guests.find(item => item.id === guestId);
   if (!guest) throw new Error("Guest not found.");
   if (guest.room === target) return false;
   if (target !== null && !roomById.has(target)) throw new Error("That room is unavailable.");
-  if (target !== null && !hasSpace(plan, target)) throw new Error("Room " + target + " is full. Choose another room.");
   guest.room = target;
   return true;
 }
 
-function setLimit(plan, id, value) {
-  if (roomById.get(id)?.capacity !== null) throw new Error("This room has a hotel limit.");
-  if (value === null) { delete plan.limits[id]; return; }
-  if (!Number.isSafeInteger(value) || value < 1) throw new Error("Enter a positive whole number.");
-  if (value < occupants(plan, id).length) throw new Error("Move guests out before lowering this limit.");
-  plan.limits[id] = value;
-}
-
 function checkPlan(plan) {
-  if (!Array.isArray(plan?.guests) || !plan.limits || typeof plan.limits !== "object") throw new Error("Invalid plan.");
+  if (!Array.isArray(plan?.guests)) throw new Error("Invalid plan.");
   const seen = new Set();
-  const counts = new Map();
   for (const guest of plan.guests) {
     if (typeof guest.id !== "string" || !/^[\w-]+$/.test(guest.id) || seen.has(guest.id) ||
         typeof guest.name !== "string" || !guest.name.trim() || typeof guest.phone !== "string" ||
@@ -864,10 +851,6 @@ function checkPlan(plan) {
     seen.add(guest.id);
     if (guest.room === null) continue;
     if (!roomById.has(guest.room)) throw new Error("Unknown room.");
-    counts.set(guest.room, (counts.get(guest.room) || 0) + 1);
-  }
-  for (const [id, n] of Object.entries(plan.limits)) {
-    if (roomById.get(id)?.capacity !== null || !Number.isSafeInteger(n) || n < 1) throw new Error("Invalid room limit.");
   }
   if (plan.roomDetails !== undefined) {
     if (!plan.roomDetails || typeof plan.roomDetails !== "object" || Array.isArray(plan.roomDetails)) throw new Error("Invalid room details.");
@@ -875,11 +858,10 @@ function checkPlan(plan) {
       if (!validDetail(roomById.get(id), value)) throw new Error("Invalid room type or area.");
     }
   }
-  for (const [id, count] of counts) if (count > limit(plan, id)) throw new Error("Room " + id + " is full.");
   return plan;
 }
 
-if (typeof module !== "undefined") module.exports = { inventory, roomById, emptyPlan, occupants, limit, hasSpace, assign, setLimit, checkPlan, sortedGuests, genderOptions, roomSize, roomTypes, typesFor, setRoomDetail };
+if (typeof module !== "undefined") module.exports = { inventory, roomById, emptyPlan, occupants, assign, checkPlan, sortedGuests, genderOptions, roomSize, roomTypes, typesFor, setRoomDetail };
 
 // Minimal OOXML reader and writer. Everything stays local. The import reads
 // plain cell values from one worksheet, never formulas or external data.
@@ -1078,10 +1060,9 @@ function buildWorkbook(plan) {
   const roomRows = [["Room","Category","Floor","Features","Guest names","Headcount","Capacity","Places left","Room area"]];
   for (const r of inventory) {
     const guests = occupants(plan,r.id);
-    const cap = limit(plan,r.id);
     const size = roomSize(plan,r);
     roomRows.push([Number(r.id), r.category, r.floor, [size.feature,r.connected ? "Interconnected" : ""].filter(Boolean).join(", "),
-      guests.map(g => g.name).join("\n"), guests.length, cap === Infinity ? "No limit" : cap, cap === Infinity ? "No limit" : cap-guests.length, size.label]);
+      guests.map(g => g.name).join("\n"), guests.length, "No limit", "No limit", size.label]);
   }
   const unassigned = [["Name","Mobile","Gender"], ...plan.guests.filter(g => !g.room).map(g => [g.name,g.phone,g.gender])];
   const sheets = [
@@ -1376,7 +1357,7 @@ function hotelOverview(r, selection) {
       <div class="room-highlights"><p>${info.highlights}</p>${comparison}</div>
       <details class="amenities"><summary>Amenities &amp; hotel occupancy</summary>
         <p>${info.amenities}</p>
-        <p>Hotel listing · ${spec.hotelGuests}. The planner uses the wedding allocation below.</p>
+        <p>Hotel listing · ${spec.hotelGuests}. The planner has no guest limit.</p>
       </details>`;
   }
   const choices = typesFor(r);
@@ -1396,11 +1377,8 @@ function hotelOverview(r, selection) {
 
 function roomInfo(r) {
   const n = occupants(plan,r.id).length;
-  const max = limit(plan,r.id);
-  const canEdit = r.capacity === null;
   const choices = typesFor(r);
   const current = plan.roomDetails?.[r.id] ?? null;
-  const capacity = max === Infinity ? "No limit" : `${max} maximum · ${max - n} left`;
   let controls = "";
   if (choices.length > 1) {
     controls = `<label class="field">Confirmed room type
@@ -1410,20 +1388,16 @@ function roomInfo(r) {
   } else if (!choices.length) {
     controls = `<label class="field">Room size (sq ft)<input name="area" type="number" min="1" step="1" value="${current ?? ""}" placeholder="Unlisted"></label>`;
   }
-  if (canEdit) {
-    controls += `<label class="field">Guest limit<input type="number" name="cap" min="${Math.max(1,n)}" step="1" value="${max === Infinity ? "" : max}" placeholder="No limit"></label>`;
-  }
   show(roomName(r), `<div id="hotelOverview">${hotelOverview(r,current)}</div>
     <div class="allocation">
       <div>${icon("UsersRound")}<strong>Wedding allocation</strong></div>
-      <p>${n} assigned · ${capacity}</p>
-      ${n < max ? `<button type="button" id="pickFromInfo" class="btn outline small">${icon("Plus")}Add guest</button>` : ""}
+      <p>${n} assigned · No limit</p>
+      <button type="button" id="pickFromInfo" class="btn outline small">${icon("Plus")}Add guest</button>
     </div>
     ${controls ? `<div class="room-settings">${controls}</div>` : ""}
     <a class="hotel-link" href="${hotelPage}" target="_blank" rel="noopener noreferrer">Ramee Royal Resort &amp; Spa, Udaipur ${icon("ArrowRight")}</a>`,
     controls ? "Save" : "", data => {
       change(next => {
-        if (canEdit) setLimit(next, r.id, data.get("cap") ? Number(data.get("cap")) : null);
         if (choices.length > 1) setRoomDetail(next,r,data.get("variant") || null);
         if (!choices.length) setRoomDetail(next,r,data.get("area") ? Number(data.get("area")) : null);
       }, "Room details saved");
@@ -1432,16 +1406,14 @@ function roomInfo(r) {
   if (variant) variant.onchange = () => {
     $("#hotelOverview").innerHTML = hotelOverview(r,variant.value || null);
   };
-  if (n < max) {
-    const pick = $("#pickFromInfo");
-    pick.onclick = () => chooseGuest(r);
-    if (controls) {
-      const form = $("#dialogForm");
-      const initial = new URLSearchParams(new FormData(form)).toString();
-      form.addEventListener("input", () => {
-        pick.hidden = new URLSearchParams(new FormData(form)).toString() !== initial;
-      });
-    }
+  const pick = $("#pickFromInfo");
+  pick.onclick = () => chooseGuest(r);
+  if (controls) {
+    const form = $("#dialogForm");
+    const initial = new URLSearchParams(new FormData(form)).toString();
+    form.addEventListener("input", () => {
+      pick.hidden = new URLSearchParams(new FormData(form)).toString() !== initial;
+    });
   }
 }
 
@@ -1623,25 +1595,22 @@ function matchesRoom(r, query, guests) {
     guests.some(g => lower(g.name).includes(query));
 }
 function roomCard(r, guests) {
-  const max = limit(plan, r.id);
-  const left = max - guests.length;
-  const status = max === Infinity ? "No limit" : left ? plural(left, "place") + " left" : "Full";
-  const capacity = max === Infinity ? "∞" : max;
+  const count = plural(guests.length, "guest");
   const roomIcon = r.type === "Cottages" ? "House" : r.type === "Suites" ? "KeyRound" : "BedDouble";
   const size = roomSize(plan,r);
   return `<article class="room${guests.length ? " filled" : ""}" data-room="${r.id}" aria-label="Room ${r.id}">
-    <button class="room-head" data-action="info" title="Room ${r.id} details · ${status}" aria-haspopup="dialog" aria-label="Room ${r.id} details, ${details(r)}, ${guests.length} guests, ${status}">
+    <button class="room-head" data-action="info" title="Room ${r.id} details · No limit" aria-haspopup="dialog" aria-label="Room ${r.id} details, ${details(r)}, ${count}, no limit">
       <span class="bed">${icon(roomIcon)}</span>
       <span class="room-info"><strong>${roomName(r)}</strong><small>${join([size.label,size.feature])}</small></span>
       <span class="info-icon">${icon("Info")}</span>
     </button>
     <div class="room-meta">
       <span class="room-number">Room ${r.id}</span>${r.floor ? `<span class="dot"></span>${r.floor}` : ""}
-      <span class="capacity${!left ? " full" : ""}">${icon("UsersRound")}${guests.length} / ${capacity}</span>
+      <span class="capacity">${icon("UsersRound")}${count}</span>
     </div>
     <div class="room-body">
       ${guests.map(g => person(g, true)).join("")}
-      ${left > 0 ? `<button class="drop" data-action="pick" aria-label="Add guest to room ${r.id}">${icon("Plus")}${guests.length ? "Add guest" : '<span class="wide-copy">Drop guest here</span><span class="touch-copy">Add guest</span>'}</button>` : ""}
+      <button class="drop" data-action="pick" aria-label="Add guest to room ${r.id}">${icon("Plus")}${guests.length ? "Add guest" : '<span class="wide-copy">Drop guest here</span><span class="touch-copy">Add guest</span>'}</button>
     </div>
   </article>`;
 }
@@ -1659,10 +1628,8 @@ function drawRooms() {
     if (type !== "All rooms" && type !== r.type) continue;
     if (floor && (r.floor || "Unlisted") !== floor) continue;
     const guests = byRoom.get(r.id);
-    const max = limit(plan, r.id);
     if ((availability === "Empty" && guests.length) || (availability === "Occupied" && !guests.length) ||
-        (availability === "Available" && guests.length >= max) || (availability === "Full" && guests.length < max) ||
-        (availability === "No limit" && max !== Infinity) || !matchesRoom(r,query,guests)) continue;
+        !matchesRoom(r,query,guests)) continue;
     results.push(roomCard(r,guests));
   }
   cards.innerHTML = results.join("") || emptyResult("No rooms found","reset-rooms","Clear search and filters");
@@ -1694,12 +1661,9 @@ function move(id, target) {
 let dragId = null, over = null, scrollFrame = 0, scrollSpeed = 0;
 function hoverDrop(node) {
   if (over === node) return;
-  if (over) over.classList.remove("over","blocked");
+  if (over) over.classList.remove("over");
   over = node;
-  if (over) {
-    over.classList.add("over");
-    if (over.dataset.room && !hasSpace(plan,over.dataset.room)) over.classList.add("blocked");
-  }
+  if (over) over.classList.add("over");
 }
 function scrollDrag() {
   if (!scrollSpeed || !dragId) { scrollFrame = 0; return; }
@@ -1790,9 +1754,6 @@ const shortName = str => str.length > 42 ? str.slice(0,39)+"…" : str;
 
 function addEntries(entries, room, groupByGender = false) {
   if (!entries.length) return problem("Add at least one name.");
-  if (room && !hasSpace(plan,room,entries.length)) {
-    return problem(`Room ${room} has ${plural(limit(plan,room)-occupants(plan,room).length,"place")} left. Add fewer names or choose another room.`);
-  }
   const ok = change(next => {
     for (const { name,phone,gender } of entries) {
       next.guests.push({ id: uid(), name: name.trim(), phone:phone || "", gender:gender || "", room });
@@ -1864,10 +1825,9 @@ function chooseRoom(g) {
     const rows = inventory.map(r => {
       const guests = occupants(plan,r.id);
       if (!matchesRoom(r,lower(search.value),guests)) return "";
-      const left = limit(plan,r.id) - guests.length;
-      const label = r.id === g.room ? "Current" : !left ? "Full" : left === Infinity ? "No limit" : left+" left";
+      const label = r.id === g.room ? "Current" : plural(guests.length,"guest");
       const size = roomSize(plan,r);
-      return `<button type="button" class="picker-row" data-target="${r.id}" ${left && g.room !== r.id ? "" : "disabled"}>
+      return `<button type="button" class="picker-row" data-target="${r.id}" ${g.room !== r.id ? "" : "disabled"}>
         <span class="room-choice"><strong>${roomName(r)}</strong><small>${join([size.label, size.feature])}</small><small>${roomLocation(r)}</small></span>
         <span class="tail">${label}</span></button>`;
     });
@@ -1881,7 +1841,6 @@ function chooseRoom(g) {
   refresh();
 }
 function chooseGuest(r) {
-  if (!hasSpace(plan,r.id)) return problem(`Room ${r.id} is full.`);
   if (!plan.guests.length) return newGuests(r.id);
   const size = roomSize(plan,r);
   show(roomName(r), `<p class="hint">${join([size.label,size.feature])}<br>${roomLocation(r)}</p>
@@ -1908,7 +1867,7 @@ function chooseGuest(r) {
 }
 function roomFilters() {
   show("Filter rooms", `${select("Floor","floor",["All floors","Ground floor","1st floor","2nd floor","3rd floor","Unlisted"],floor)}
-    ${select("Occupancy","status",["Any status","Available","Empty","Occupied","Full","No limit"],availability)}`, "Apply", data => {
+    ${select("Occupancy","status",["Any status","Empty","Occupied"],availability)}`, "Apply", data => {
     floor = data.get("floor");
     availability = data.get("status");
     board.scrollTop = 0;
@@ -1932,7 +1891,7 @@ function help() {
     <div>${icon("Pencil")}<p><strong>Edit your list</strong>Use the pencil beside a name or Edit guest list to update several people. Use the filter beside search to sort by gender or name.</p></div>
     <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag a name onto a room, or select a guest and choose a room. Drag between rooms to move someone.</p></div>
     <div>${icon("Info")}<p><strong>Compare rooms</strong>Tap the info icon for size and amenities. A range means the hotel lists several versions of that room. Select the confirmed type to save its size.</p></div>
-    <div>${icon("BedDouble")}<p><strong>Check capacity</strong>The count shows guests and the wedding plan limit. The ∞ symbol means no limit.</p></div>
+    <div>${icon("BedDouble")}<p><strong>See who’s staying</strong>Each room shows its guest count. You can add as many guests as you need.</p></div>
     <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Use the × beside a guest in a room or drag the name back to the guest list.</p></div>
     <div>${icon("HardDrive")}<p><strong>Keep a copy</strong>This plan saves in this browser on this device. Export an Excel copy with all rooms and unassigned guests.</p></div>
     </div>`);
@@ -1948,7 +1907,7 @@ function options() {
   $("[data-action=clear]", sheet).disabled = !plan.guests.some(g => g.room);
 }
 function clearAll() {
-  show("Clear all rooms?", "<p>Everyone will return to Unassigned. Your guest list, rooms and capacity settings will stay in place.</p>", "Clear rooms", () => {
+  show("Clear all rooms?", "<p>Everyone will return to Unassigned. Your guest list and room details will stay in place.</p>", "Clear rooms", () => {
     change(next => { for (const g of next.guests) g.room = null; },"All rooms cleared");
     clearGuestFilters();
     clearRoomFilters();

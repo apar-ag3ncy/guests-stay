@@ -105,7 +105,6 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 .capacity{margin-left:auto;display:inline-flex;align-items:center;font-weight:500;gap:5px;font-size:13px;white-space:nowrap;color:#505055;letter-spacing:0;font-variant-numeric:tabular-nums}
 .touch-copy{display:none}
 .capacity .icon{width:16px;height:16px}
-.capacity.full{color:#151515;font-weight:600}
 .room-body{display:flex;flex-direction:column;gap:5px;min-width:0;min-height:80px}
 .drop{flex:1;min-height:34px;width:100%;border:1px dashed #ceced2;color:#78787e;background:#fcfcfc;border-radius:11px;font-size:13px;letter-spacing:-.008em;font-weight:450;gap:7px}
 .drop .icon{width:16px;height:16px}
@@ -165,7 +164,6 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 .dragging .room,.dragging .people{transition:none}
 .room.over{border-color:#191919;box-shadow:0 0 0 1px #191919,0 8px 28px #0001}
 .room.over .drop{border-color:#181818;background:#f2f2f3;color:#151515}
-.room.over.blocked{box-shadow:0 0 0 1px #777;background:#eee;border-color:#777}
 .dragging.assigned .return-hint{display:flex}
 .dragging.assigned .people-foot button{display:none}
 .dragging.assigned .people-foot{justify-content:center;border:1px dashed #777;border-radius:12px;margin-bottom:12px}
@@ -422,7 +420,7 @@ dialog.editor{width:min(810px,calc(100vw - 30px))}
   .editor .dialog-title,.editor .dialog-foot{padding-block:8px}
 }
 
-/* Room facts and the wedding plan use distinct capacity labels. */
+/* Room details and guest assignments. */
 .room-choice strong{font-size:16px;letter-spacing:-.028em}
 .room-choice small{line-height:1.35}
 .room-choice small+small{margin-top:2px;font-size:12px}
