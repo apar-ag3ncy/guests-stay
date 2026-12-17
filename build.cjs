@@ -4,7 +4,6 @@ const pieces = {
   styles: "src/style.css",
   icons: "src/icons.svg",
   logo: "src/mj.svg",
-  luggage: "src/luggage.svg",
   library: "node_modules/fflate/umd/index.js",
   license: "node_modules/fflate/LICENSE",
   inventory: "src/plan.js",

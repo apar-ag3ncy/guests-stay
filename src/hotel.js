@@ -87,10 +87,10 @@ function roomInfo(r) {
   } else if (!choices.length) {
     controls = `<label class="field">Room size (sq ft)<input name="area" type="number" min="1" step="1" value="${current ?? ""}" placeholder="Unlisted"></label>`;
   }
-  show(roomName(r), `<div id="hotelOverview">${hotelOverview(r,current)}</div>
+  showRoom(r, `<div id="hotelOverview">${hotelOverview(r,current)}</div>
     <div class="allocation">
       <div>${icon("UsersRound")}<strong>Wedding allocation</strong></div>
-      <p>${n} assigned · No limit</p>
+      <p>${roomCount(n)} · No limit</p>
       <button type="button" id="pickFromInfo" class="btn outline small">${icon("Plus")}Add guest</button>
     </div>
     ${controls ? `<div class="room-settings">${controls}</div>` : ""}

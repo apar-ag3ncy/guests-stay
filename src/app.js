@@ -6,6 +6,16 @@ const plural = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 const lower = str => str.trim().toLocaleLowerCase().normalize("NFKC");
 const join = parts => parts.filter(Boolean).join(" · ");
 const roomName = room => ["Executive","Deluxe","Premium King"].includes(room.category) ? room.category + " Room" : room.category;
+// The filter, card and room picker always use the same five category markers.
+const categoryIcons = {
+  Executive: "BedDouble",
+  "Premium King": "Crown",
+  Cottages: "House",
+  Deluxe: "Gem",
+  Suites: "KeyRound"
+};
+const categoryMark = type => `<span class="category-mark" data-category="${type}" aria-hidden="true">${icon(categoryIcons[type])}</span>`;
+const roomCount = n => `<span class="room-count" role="img" aria-label="${plural(n,"guest")}, no limit">${n} / <span>∞</span></span>`;
 const roomLocation = room => join(["Room " + room.id, room.floor, room.connected ? "Interconnected" : ""]);
 function details(room) {
   const size = roomSize(plan, room);
@@ -32,7 +42,7 @@ function setSort(value) {
 
 for (const node of $$("[data-icon]")) node.outerHTML = icon(node.dataset.icon);
 $("#types").innerHTML = ["All rooms", ...new Set(inventory.map(room => room.type))]
-  .map(label => `<button data-type="${label}" aria-pressed="${label === type}">${label}</button>`).join("");
+  .map(label => `<button data-type="${label}" aria-pressed="${label === type}">${label === "All rooms" ? "" : categoryMark(label)}${label}</button>`).join("");
 
 function notify(message) {
   const el = $("#notice");
@@ -176,18 +186,16 @@ function matchesRoom(r, query, guests) {
     guests.some(g => lower(g.name).includes(query));
 }
 function roomCard(r, guests) {
-  const count = plural(guests.length, "guest");
-  const roomIcon = r.type === "Cottages" ? "House" : r.type === "Suites" ? "KeyRound" : "BedDouble";
   const size = roomSize(plan,r);
   return `<article class="room${guests.length ? " filled" : ""}" data-room="${r.id}" aria-label="Room ${r.id}">
-    <button class="room-head" data-action="info" title="Room ${r.id} details · No limit" aria-haspopup="dialog" aria-label="Room ${r.id} details, ${details(r)}, ${count}, no limit">
-      <span class="bed">${icon(roomIcon)}</span>
+    <button class="room-head" data-action="info" title="Room ${r.id} details · No limit" aria-haspopup="dialog" aria-label="Room ${r.id} details, ${details(r)}, ${plural(guests.length,"guest")}, no limit">
+      ${categoryMark(r.type)}
       <span class="room-info"><strong>${roomName(r)}</strong><small>${join([size.label,size.feature])}</small></span>
       <span class="info-icon">${icon("Info")}</span>
     </button>
     <div class="room-meta">
       <span class="room-number">Room ${r.id}</span>${r.floor ? `<span class="dot"></span>${r.floor}` : ""}
-      <span class="capacity">${icon("UsersRound")}${count}</span>
+      <span class="capacity" title="No guest limit">${icon("UsersRound")}${roomCount(guests.length)}</span>
     </div>
     <div class="room-body">
       ${guests.map(g => person(g, true)).join("")}
@@ -296,6 +304,10 @@ document.addEventListener("dragend", endDrag);
 
 // Dialog content is generated only for the active task. Guest text always
 // enters as escaped text, including names read from a local spreadsheet.
+function showRoom(room,...args) {
+  show(roomName(room),...args);
+  $("#sheetTitle").insertAdjacentHTML("afterbegin",categoryMark(room.type));
+}
 function show(title, body, submitText = "", submit = null, extra = "") {
   sheet.classList.remove("editor");
   if (!sheet.open) lastFocus = document.activeElement;
@@ -406,9 +418,10 @@ function chooseRoom(g) {
     const rows = inventory.map(r => {
       const guests = occupants(plan,r.id);
       if (!matchesRoom(r,lower(search.value),guests)) return "";
-      const label = r.id === g.room ? "Current" : plural(guests.length,"guest");
+      const label = r.id === g.room ? "Current" : roomCount(guests.length);
       const size = roomSize(plan,r);
       return `<button type="button" class="picker-row" data-target="${r.id}" ${g.room !== r.id ? "" : "disabled"}>
+        ${categoryMark(r.type)}
         <span class="room-choice"><strong>${roomName(r)}</strong><small>${join([size.label, size.feature])}</small><small>${roomLocation(r)}</small></span>
         <span class="tail">${label}</span></button>`;
     });
@@ -424,7 +437,7 @@ function chooseRoom(g) {
 function chooseGuest(r) {
   if (!plan.guests.length) return newGuests(r.id);
   const size = roomSize(plan,r);
-  show(roomName(r), `<p class="hint">${join([size.label,size.feature])}<br>${roomLocation(r)}</p>
+  showRoom(r, `<p class="hint">${join([size.label,size.feature])}<br>${roomLocation(r)}</p>
     ${searchBox("Search guests")}
     <button class="subtle" type="button" id="createInRoom">${icon("Plus")}New guest</button>
     <div class="picker scroll" id="choices"></div>`);
@@ -472,7 +485,7 @@ function help() {
     <div>${icon("Pencil")}<p><strong>Edit your list</strong>Use the pencil beside a name or Edit guest list to update several people. Use the filter beside search to sort by gender or name.</p></div>
     <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag a name onto a room, or select a guest and choose a room. Drag between rooms to move someone.</p></div>
     <div>${icon("Info")}<p><strong>Compare rooms</strong>Tap the info icon for size and amenities. A range means the hotel lists several versions of that room. Select the confirmed type to save its size.</p></div>
-    <div>${icon("BedDouble")}<p><strong>See who’s staying</strong>Each room shows its guest count. You can add as many guests as you need.</p></div>
+    <div>${icon("BedDouble")}<p><strong>Read the room cards</strong>Match the icon to the category above the rooms. A count of 2 / ∞ means two guests are assigned and you can keep adding more.</p></div>
     <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Use the × beside a guest in a room or drag the name back to the guest list.</p></div>
     <div>${icon("HardDrive")}<p><strong>Keep a copy</strong>This plan saves in this browser on this device. Export an Excel copy with all rooms and unassigned guests.</p></div>
     </div>`);
