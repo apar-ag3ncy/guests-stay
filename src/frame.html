@@ -53,10 +53,11 @@
     <div class="welcome">
       <h3>Start your guest list</h3>
       <p class="wide-copy">Add your guests, then drag their<br>names into rooms.</p>
-      <p class="touch-copy">Add your guests, then tap a name<br>to choose a room.</p>
+      <p class="touch-copy">Hold a name and drag it to a room,<br>or tap to choose a room.</p>
       <button class="btn primary" data-action="add"><i data-icon="Plus"></i>Add guests</button>
       <button class="btn plain" data-action="import"><i data-icon="Upload"></i>Import list</button>
     </div>
+    <p id="dragTip" hidden>Drag the dots or hold a name to choose a room.</p>
     <div id="guestList" class="scroll" hidden></div>
     <div class="people-foot">
       <button class="btn outline" data-action="editor"><i data-icon="Pencil"></i>Edit guest list</button>
@@ -99,6 +100,7 @@
 {{workbook}}
 {{editor}}
 {{hotel}}
+{{touch}}
 {{app}}
 </script>
 </body>

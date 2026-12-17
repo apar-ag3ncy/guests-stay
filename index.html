@@ -176,6 +176,16 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 .occupant>.icon-btn .icon{width:14px}
 .person{display:flex;flex:1;justify-content:flex-start;min-width:0;text-align:left;gap:9px;align-self:stretch;cursor:grab;user-select:none;-webkit-user-select:none;letter-spacing:-.016em;overflow:hidden}
 .person>*{pointer-events:none}
+.person{-webkit-touch-callout:none}
+.person .grip{display:grid;place-items:center;pointer-events:auto;touch-action:none;align-self:stretch;flex:none}
+.grip .icon{pointer-events:none}
+#dragTip{display:none;color:var(--muted);font-size:12.5px;line-height:1.4;padding:2px var(--pad) 7px}
+@media(any-pointer:coarse),(max-width:760px){
+  .person .grip{width:38px;margin-left:-8px;margin-right:-6px}
+  .person .grip .icon{width:19px;height:22px;color:#737378}
+  #dragTip{display:block}
+}
+@media(max-height:580px){#dragTip{display:none}}
 .person:active{cursor:grabbing}
 .person .icon{width:15px;color:#9d9da2}
 .person .name,.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
@@ -193,6 +203,40 @@ h1,h2{font-size:clamp(25px,1.94vw,32px);line-height:1.19;letter-spacing:-.045em;
 .dragging.assigned .people-foot button{display:none}
 .dragging.assigned .people-foot{justify-content:center;border:1px dashed #777;border-radius:12px;margin-bottom:12px}
 .people.over{background:#f1f1f2;box-shadow:inset 0 0 0 2px #252525}
+.touch-drag{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.touch-drag #notice{visibility:hidden}
+.touch-chip{position:fixed;top:0;left:0;z-index:12;pointer-events:none;display:flex;align-items:center;
+  max-width:min(78vw,310px);height:40px;padding:0 16px;border-radius:22px;color:white;background:#18181a;
+  box-shadow:0 5px 18px #0003;border:1px solid #ffffff40;will-change:transform}
+.touch-chip strong{font-weight:550}
+.touch-chip span{white-space:pre;flex:none;color:#efeff0}
+#touchRooms{position:fixed;inset:0;z-index:11;display:flex;flex-direction:column;background:var(--bg);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);touch-action:none}
+.touch-heading{background:white;border-bottom:1px solid var(--line);padding:12px 16px;display:grid;
+  grid-template-columns:1fr auto auto;align-items:center;column-gap:8px}
+.touch-heading strong{font-size:20px;letter-spacing:-.035em}
+.touch-heading small{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:3px}
+.touch-heading span{display:grid;place-items:center;min-height:42px;padding-inline:14px;font-weight:550;background:#f0f0f2;border-radius:12px}
+[data-drop-clear]{border:1px dashed #999}
+#touchScroll{flex:1;padding:0 15px max(24px,env(safe-area-inset-bottom));overflow-anchor:none}
+#touchScroll h3{display:flex;align-items:center;gap:8px;font-size:16px;letter-spacing:-.025em;font-weight:600;
+  padding:13px 0 9px;background:var(--bg);position:sticky;top:0;z-index:1}
+#touchScroll .category-mark{width:27px;height:27px}
+.touch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:7px}
+[data-drop-room]{display:grid;align-content:center;justify-items:center;gap:3px;height:58px;
+  background:#fff;border:1px solid #dedee1;border-radius:12px;font-variant-numeric:tabular-nums}
+[data-drop-room] strong{font-size:16px;font-weight:600;letter-spacing:-.02em}
+[data-drop-room] .room-count,[data-drop-room] small{font-size:12px;line-height:15px;color:var(--muted)}
+[data-drop-room].current{border:1.5px solid #29292b}
+#touchRooms .over{background:#171719;color:white;border-color:#171719;box-shadow:0 0 0 2px #171719}
+#touchRooms .over *{color:inherit}
+@media(max-width:365px){
+  .touch-heading{padding-inline:12px;column-gap:5px}
+  .touch-heading strong{font-size:17px}
+  .touch-heading span{padding-inline:9px;font-size:13px}
+  #touchScroll{padding-inline:11px}
+  .touch-grid{gap:6px}
+}
 .empty{grid-column:1/-1;min-height:170px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;color:var(--muted);padding:24px 0}
 .empty strong{color:#292929;font-size:16px;letter-spacing:-.02em}
 .empty button{text-decoration:underline;text-underline-offset:3px;color:#303030;height:30px}
@@ -655,10 +699,11 @@ SOFTWARE.
     <div class="welcome">
       <h3>Start your guest list</h3>
       <p class="wide-copy">Add your guests, then drag their<br>names into rooms.</p>
-      <p class="touch-copy">Add your guests, then tap a name<br>to choose a room.</p>
+      <p class="touch-copy">Hold a name and drag it to a room,<br>or tap to choose a room.</p>
       <button class="btn primary" data-action="add"><i data-icon="Plus"></i>Add guests</button>
       <button class="btn plain" data-action="import"><i data-icon="Upload"></i>Import list</button>
     </div>
+    <p id="dragTip" hidden>Drag the dots or hold a name to choose a room.</p>
     <div id="guestList" class="scroll" hidden></div>
     <div class="people-foot">
       <button class="btn outline" data-action="editor"><i data-icon="Pencil"></i>Edit guest list</button>
@@ -1400,6 +1445,179 @@ function roomInfo(r) {
   }
 }
 
+// Keep the original guest row mounted for the whole touch sequence. On a
+// phone only one panel is visible, so bring the room targets to the finger.
+function touchRoomGrid(guest) {
+  const counts = new Map();
+  for (const g of plan.guests) if (g.room) counts.set(g.room,(counts.get(g.room) || 0)+1);
+  const grid = document.createElement("div");
+  grid.id = "touchRooms";
+  grid.setAttribute("aria-hidden","true");
+  grid.innerHTML = `<div class="touch-heading">
+    <strong>Drop in a room</strong>
+    ${guest.room ? '<span data-drop-clear>Unassign</span>' : ""}
+    <span data-drop-cancel>Cancel</span>
+    <small>Hold near the top or bottom to scroll</small>
+  </div>
+  <div id="touchScroll" class="scroll">
+    ${Object.keys(categoryIcons).map(type => `<section>
+      <h3>${categoryMark(type)}${type}</h3>
+      <div class="touch-grid">${inventory.filter(r => r.type === type).map(r =>
+        `<div data-drop-room="${r.id}" class="${r.id === guest.room ? "current" : ""}">
+          <strong>${r.id}</strong>
+          ${r.id === guest.room ? "<small>Current</small>" : roomCount(counts.get(r.id) || 0)}
+        </div>`).join("")}</div>
+    </section>`).join("")}
+  </div>`;
+  document.body.append(grid);
+  const current = $(".current",grid);
+  if (current) current.scrollIntoView({block:"center"});
+  return grid;
+}
+
+function enableTouchDrag() {
+  let gesture = null;
+  let blockClick = false;
+  const main = $("main");
+
+  function start() {
+    const g = gesture;
+    if (!g || g.active || !g.row.isConnected || sheet.open) return;
+    clearTimeout(g.timer);
+    g.active = true;
+    if (document.activeElement?.matches("input")) document.activeElement.blur();
+    if (matchMedia("(max-width:760px), (max-height:520px)").matches) {
+      g.grid = touchRoomGrid(g.guest);
+    }
+    g.scroller = g.grid ? $("#touchScroll",g.grid) : board;
+    g.chip = document.createElement("div");
+    g.chip.className = "touch-chip";
+    g.chip.setAttribute("aria-hidden","true");
+    g.chip.innerHTML = `<strong class="truncate">${esc(g.guest.name)}</strong><span></span>`;
+    document.body.append(g.chip);
+    g.row.classList.add("moving");
+    document.body.classList.add("dragging","touch-drag");
+    if (g.guest.room) document.body.classList.add("assigned");
+    paint();
+  }
+
+  function targetAt(g) {
+    const element = document.elementFromPoint(g.x,g.y);
+    if (!g.moved || !element) return null;
+    if (g.grid) return element.closest("[data-drop-room],[data-drop-clear],[data-drop-cancel]");
+    const room = element.closest(".room");
+    if (room) return room;
+    return g.guest.room && !g.row.closest(".people") ? element.closest(".people") : null;
+  }
+
+  function destination(node) {
+    if (!node || node.hasAttribute("data-drop-cancel")) return undefined;
+    return node.dataset.dropRoom || node.dataset.room || null;
+  }
+
+  function paint(now = performance.now()) {
+    const g = gesture;
+    if (!g?.active) return;
+    const rect = g.scroller.getBoundingClientRect();
+    const edge = Math.min(54,rect.height/5);
+    const inside = g.x >= rect.left && g.x < rect.right && g.y >= rect.top && g.y < rect.bottom;
+    const velocity = g.moved && inside
+      ? Math.max(0,1-(rect.bottom-g.y)/edge) - Math.max(0,1-(g.y-rect.top)/edge) : 0;
+    if (velocity) {
+      g.scroller.scrollTop += velocity * Math.min(32,now-(g.lastFrame ?? now)) * .72;
+    }
+    g.lastFrame = now;
+    const node = targetAt(g);
+    if (node !== over) {
+      hoverDrop(node);
+      const room = destination(node);
+      g.chip.lastElementChild.textContent = room ? " → " + room : room === null ? " → Unassign" : "";
+    }
+    const x = Math.max(8,Math.min(g.x - g.chip.offsetWidth/2,innerWidth - g.chip.offsetWidth - 8));
+    const y = g.y < 88 ? g.y + 34 : g.y - 76;
+    g.chip.style.transform = `translate3d(${x}px,${y}px,0)`;
+    g.frame = requestAnimationFrame(paint);
+  }
+
+  function cancel() {
+    const g = gesture;
+    if (!g) return;
+    gesture = null;
+    clearTimeout(g.timer);
+    g.person.draggable = true;
+    if (!g.active) return;
+    blockClick = true;
+    cancelAnimationFrame(g.frame);
+    g.chip.remove();
+    g.grid?.remove();
+    g.row.classList.remove("moving");
+    document.body.classList.remove("dragging","touch-drag","assigned");
+    hoverDrop(null);
+  }
+
+  document.addEventListener("touchstart",event => {
+    blockClick = false;
+    if (event.touches.length !== 1) return cancel();
+    const person = event.target.closest(".person");
+    if (!person || sheet.open || dragId) return;
+    const row = person.closest("[data-person]");
+    const guest = plan.guests.find(item => item.id === row.dataset.person);
+    if (!guest) return;
+    const {identifier,clientX:x,clientY:y} = event.touches[0];
+    person.draggable = false;
+    gesture = {person,row,guest,identifier,x,y,x0:x,y0:y,grip:!!event.target.closest(".grip"),timer:setTimeout(start,300)};
+  },{passive:true,capture:true});
+
+  // Reserve only the grip for immediate dragging. A normal swipe on the
+  // name still scrolls, and a quick tap still opens the room picker.
+  main.addEventListener("touchmove",event => {
+    const g = gesture;
+    if (!g) return;
+    const contact = event.touches[0];
+    if (!contact || contact.identifier !== g.identifier || !event.cancelable) return cancel();
+    g.x = contact.clientX;
+    g.y = contact.clientY;
+    const distance = Math.hypot(g.x-g.x0,g.y-g.y0);
+    if (!g.active && !g.grip) {
+      if (distance > 8) cancel();
+      return;
+    }
+    event.preventDefault();
+    // The gesture that reveals the grid must not also select a room under
+    // the finger. Wait for movement on the visible targets before dropping.
+    if (!g.active && distance >= 7) return start();
+    if (distance >= 14) g.moved = true;
+  },{passive:false});
+
+  document.addEventListener("touchend",event => {
+    const g = gesture;
+    if (!g) return;
+    if (!g.active) return cancel();
+    event.preventDefault();
+    const contact = event.changedTouches[0];
+    if (event.touches.length || contact.identifier !== g.identifier || !g.row.isConnected) return cancel();
+    g.x = contact.clientX;
+    g.y = contact.clientY;
+    const room = destination(targetAt(g));
+    cancel();
+    if (room !== undefined) move(g.guest.id,room);
+  },{passive:false,capture:true});
+
+  // WebKit may synthesize a click after the temporary grid has gone away.
+  document.addEventListener("click",event => {
+    if (!blockClick || !event.detail) return;
+    blockClick = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  },true);
+  document.addEventListener("pointerdown",() => { blockClick = false; },true);
+  document.addEventListener("contextmenu",event => { if (gesture) event.preventDefault(); });
+  document.addEventListener("keydown",event => { if (event.key === "Escape") cancel(); });
+  document.addEventListener("visibilitychange",cancel);
+  for (const name of ["touchcancel","pagehide","blur","orientationchange"]) window.addEventListener(name,cancel);
+  window.addEventListener("storage",event => { if (event.key === key) cancel(); });
+}
+
 const $ = (q, parent = document) => parent.querySelector(q);
 const $$ = (q, parent = document) => [...parent.querySelectorAll(q)];
 const esc = str => String(str ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -1539,7 +1757,7 @@ function render() {
   $("#guestsStats").innerHTML = `${placed.length} assigned <span class="dot"></span> ${n - placed.length} unassigned`;
   $("#roomsStats").innerHTML = `${used} occupied <span class="dot"></span> ${inventory.length-used} empty`;
   $(".welcome").hidden = n !== 0;
-  for (const el of $$(".people-actions,#guestTools,#guestList")) el.hidden = !n;
+  for (const el of $$(".people-actions,#guestTools,#dragTip,#guestList")) el.hidden = !n;
   $("#undo").disabled = !historyBack.length;
   $("#redo").disabled = !historyForward.length;
   drawGuests();
@@ -1556,7 +1774,7 @@ function person(g, inRoom = false) {
   const label = !g.room ? "Assign " + name : `Move ${name} from room ${g.room}`;
   return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}">
     <button class="person" draggable="true" data-action="choose" title="${label}" aria-label="${label}">
-      ${icon("GripVertical")}${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
+      <span class="grip" aria-hidden="true">${icon("GripVertical")}</span>${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
       <span class="name">${name}${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</span>${inRoom ? "" : chip}
     </button>
     ${inRoom
@@ -1885,10 +2103,10 @@ function help() {
   show("How it works", `<div class="help">
     <div>${icon("UserRoundPlus")}<p><strong>Add your guests</strong>Paste one name per line or import an Excel, CSV or text list. Review the names and genders before importing.</p></div>
     <div>${icon("Pencil")}<p><strong>Edit your list</strong>Use the pencil beside a name or Edit guest list to update several people. Use the filter beside search to sort by gender or name.</p></div>
-    <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag a name onto a room, or select a guest and choose a room. Drag between rooms to move someone.</p></div>
+    <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag the grip beside a name, or hold the name on your phone. Drop it on a room number. Hold near the top or bottom to scroll. You can also tap a name to choose a room.</p></div>
     <div>${icon("Info")}<p><strong>Compare rooms</strong>Tap the info icon for size and amenities. A range means the hotel lists several versions of that room. Select the confirmed type to save its size.</p></div>
     <div>${icon("BedDouble")}<p><strong>Read the room cards</strong>Match the icon to the category above the rooms. A count of 2 / ∞ means two guests are assigned and you can keep adding more.</p></div>
-    <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Use the × beside a guest in a room or drag the name back to the guest list.</p></div>
+    <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Tap the × beside a guest in a room. You can also drag their name to Unassign on your phone or back to the guest list on a larger screen.</p></div>
     <div>${icon("HardDrive")}<p><strong>Keep a copy</strong>This plan saves in this browser on this device. Export an Excel copy with all rooms and unassigned guests.</p></div>
     </div>`);
 }
@@ -2002,6 +2220,7 @@ document.addEventListener("click", e => {
 });
 restore();
 render();
+enableTouchDrag();
 
 </script>
 </body>

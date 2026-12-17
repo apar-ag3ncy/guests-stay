@@ -137,7 +137,7 @@ function render() {
   $("#guestsStats").innerHTML = `${placed.length} assigned <span class="dot"></span> ${n - placed.length} unassigned`;
   $("#roomsStats").innerHTML = `${used} occupied <span class="dot"></span> ${inventory.length-used} empty`;
   $(".welcome").hidden = n !== 0;
-  for (const el of $$(".people-actions,#guestTools,#guestList")) el.hidden = !n;
+  for (const el of $$(".people-actions,#guestTools,#dragTip,#guestList")) el.hidden = !n;
   $("#undo").disabled = !historyBack.length;
   $("#redo").disabled = !historyForward.length;
   drawGuests();
@@ -154,7 +154,7 @@ function person(g, inRoom = false) {
   const label = !g.room ? "Assign " + name : `Move ${name} from room ${g.room}`;
   return `<div class="${inRoom ? "occupant" : "guest-row"}" data-person="${g.id}">
     <button class="person" draggable="true" data-action="choose" title="${label}" aria-label="${label}">
-      ${icon("GripVertical")}${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
+      <span class="grip" aria-hidden="true">${icon("GripVertical")}</span>${inRoom ? "" : `<span class="initials">${esc(initials(g.name))}</span>`}
       <span class="name">${name}${subtitle ? `<small>${esc(subtitle)}</small>` : ""}</span>${inRoom ? "" : chip}
     </button>
     ${inRoom
@@ -483,10 +483,10 @@ function help() {
   show("How it works", `<div class="help">
     <div>${icon("UserRoundPlus")}<p><strong>Add your guests</strong>Paste one name per line or import an Excel, CSV or text list. Review the names and genders before importing.</p></div>
     <div>${icon("Pencil")}<p><strong>Edit your list</strong>Use the pencil beside a name or Edit guest list to update several people. Use the filter beside search to sort by gender or name.</p></div>
-    <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag a name onto a room, or select a guest and choose a room. Drag between rooms to move someone.</p></div>
+    <div>${icon("GripVertical")}<p><strong>Assign a room</strong>Drag the grip beside a name, or hold the name on your phone. Drop it on a room number. Hold near the top or bottom to scroll. You can also tap a name to choose a room.</p></div>
     <div>${icon("Info")}<p><strong>Compare rooms</strong>Tap the info icon for size and amenities. A range means the hotel lists several versions of that room. Select the confirmed type to save its size.</p></div>
     <div>${icon("BedDouble")}<p><strong>Read the room cards</strong>Match the icon to the category above the rooms. A count of 2 / ∞ means two guests are assigned and you can keep adding more.</p></div>
-    <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Use the × beside a guest in a room or drag the name back to the guest list.</p></div>
+    <div>${icon("CircleMinus")}<p><strong>Unassign a guest</strong>Tap the × beside a guest in a room. You can also drag their name to Unassign on your phone or back to the guest list on a larger screen.</p></div>
     <div>${icon("HardDrive")}<p><strong>Keep a copy</strong>This plan saves in this browser on this device. Export an Excel copy with all rooms and unassigned guests.</p></div>
     </div>`);
 }
@@ -600,3 +600,4 @@ document.addEventListener("click", e => {
 });
 restore();
 render();
+enableTouchDrag();

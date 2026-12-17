@@ -10,6 +10,7 @@ const pieces = {
   workbook: "src/workbook.js",
   editor: "src/editor.js",
   hotel: "src/hotel.js",
+  touch: "src/touch.js",
   app: "src/app.js"
 };
 const html = read("src/frame.html").replace(/\{\{(\w+)\}\}/g, (_, key) =>
